@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search Trains &amp; Metros — RailConnect</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('railconnect_theme') || 'light');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png" />
+</head>
+<body>
+  <div id="rc-header"></div>
+
+  <main>
+    <section class="page-hero page-hero--editorial">
+      <div class="page-hero-backdrop">
+        <img src="assets/images/hero-search-viaduct.jpg" data-parallax="12" alt="Grand Express Viaduct Backdrop" />
+        <div class="page-hero-scrim"></div>
+      </div>
+
+      <div class="container">
+        <div class="page-hero-grid">
+          <div>
+            <div class="eyebrow eyebrow--gold">Corridor Discovery</div>
+            <h1 class="display-xl" data-split="hero" style="margin-top:8px;">
+              Train &amp; Metro <span class="font-serif-italic" style="color:var(--accent-gold);">Search</span>
+            </h1>
+          </div>
+          <div class="page-hero-meta">
+            <span class="hud-corner-coords">13°04'N 80°16'E // LIVE AVAILABILITY</span>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <span class="font-mono" id="searchSummaryCount" style="font-size:0.84rem;color:var(--accent-gold);">0 CORRIDORS MATCHED</span>
+              <span class="badge badge--success">LocalStore Sync</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Modification Bar -->
+        <form class="surface-card search-query-form" id="searchQueryForm" style="background:rgba(24,22,19,0.82);border-color:rgba(229,185,118,0.28);color:#F5F1EB;">
+          <div class="field-group">
+            <label class="field-label" for="srOrigin">From Station</label>
+            <select class="field-select" id="srOrigin"></select>
+          </div>
+          <button type="button" class="route-swap-btn" id="srSwapBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 16-4-4 4-4"/><path d="M3 12h18"/><path d="m17 8 4 4-4 4"/></svg>
+          </button>
+          <div class="field-group">
+            <label class="field-label" for="srDest">To Station</label>
+            <select class="field-select" id="srDest"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="srDate">Journey Date</label>
+            <input type="date" class="field-input font-mono" id="srDate" />
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" data-magnetic>Update Search</button>
+            <button type="button" class="btn btn-outline" id="srShowAllBtn">Show All</button>
+          </div>
+        </form>
+
+        <!-- Quick Corridor Presets -->
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+          <span class="field-label" style="align-self:center;margin-right:4px;">Popular:</span>
+          <button type="button" class="badge badge--gold js-preset-route" data-from="MAS" data-to="SBC">MAS → SBC Shatabdi</button>
+          <button type="button" class="badge badge--metro js-preset-route" data-from="MAS" data-to="MAA">MAS → MAA Airport Metro</button>
+          <button type="button" class="badge badge--railway js-preset-route" data-from="MAS" data-to="UAM">MAS → UAM Nilgiri</button>
+          <button type="button" class="badge badge--metro js-preset-route" data-from="MAS" data-to="OMR">MAS → OMR Tech Metro</button>
+        </div>
+      </div>
+    </section>
+
+    <div data-marquee-mount></div>
+
+    <section class="section-pad-sm">
+      <div class="container">
+        <!-- Animated Filter Pills -->
+        <div class="surface-card" style="padding:20px 24px;margin-bottom:28px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px;align-items:center;">
+          <div style="display:grid;gap:12px;">
+            <div class="filter-bar" id="modeFilterBar">
+              <span class="field-label" style="margin-right:6px;">Mode:</span>
+              <button type="button" class="filter-pill is-active" data-mode="all">All Services</button>
+              <button type="button" class="filter-pill" data-mode="railway">Grand Express Railway</button>
+              <button type="button" class="filter-pill filter-pill--metro" data-mode="metro">Rapid Metro</button>
+            </div>
+            <div class="filter-bar" id="classFilterBar">
+              <span class="field-label" style="margin-right:6px;">Class:</span>
+              <button type="button" class="filter-pill is-active" data-cls="all">All Classes</button>
+              <button type="button" class="filter-pill" data-cls="Lounge">First Class Lounge</button>
+              <button type="button" class="filter-pill" data-cls="1A">1A Executive</button>
+              <button type="button" class="filter-pill" data-cls="2A">2A Heritage</button>
+              <button type="button" class="filter-pill" data-cls="3A">3A Comfort</button>
+              <button type="button" class="filter-pill" data-cls="SL">SL Sleeper</button>
+              <button type="button" class="filter-pill filter-pill--metro" data-cls="Metro">Metro Token</button>
+            </div>
+          </div>
+
+          <div class="field-group" style="min-width:200px;">
+            <label class="field-label" for="srSort">Sort Results</label>
+            <select class="field-select" id="srSort">
+              <option value="dep">Earliest Departure</option>
+              <option value="duration">Fastest Transit</option>
+              <option value="fare">Lowest Tariff</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Staggered Ticket-Stub Results -->
+        <div id="searchResultsList" style="display:grid;gap:22px;"></div>
+      </div>
+    </section>
+
+    <!-- NEW SECTION A: INTERACTIVE CORRIDOR SPEED & CARBON COMPARISON MATRIX -->
+    <section class="section-pad-sm" style="border-top:1px solid var(--border-hairline);">
+      <div class="container">
+        <div class="flex-between" style="margin-bottom:26px;">
+          <div>
+            <div class="eyebrow">Door-to-Door Intelligence</div>
+            <h2 class="display-md" data-split="scroll" style="margin-top:6px;">Why Express Rail &amp; Metro Win</h2>
+          </div>
+          <div class="filter-bar" id="compareCorridorBar">
+            <button type="button" class="filter-pill is-active" data-cmp="MAS-SBC">MAS → SBC (362 km)</button>
+            <button type="button" class="filter-pill filter-pill--metro" data-cmp="MAS-MAA">MAS → MAA Airport (24 km)</button>
+          </div>
+        </div>
+
+        <div class="bento-mosaic">
+          <div class="surface-card bento-span-7" style="padding:26px;">
+            <div class="flex-between" style="margin-bottom:14px;">
+              <span class="field-label">Animated Velocity &amp; Boarding Curve (Zero Airport Queue)</span>
+              <span class="badge badge--metro" id="cmpWinnerBadge">4h 45m City-Center to City-Center</span>
+            </div>
+            <svg viewBox="0 0 640 210" style="width:100%;height:auto;" id="searchCompareSvg">
+              <g stroke="var(--border-hairline)" stroke-width="0.8">
+                <line x1="40" y1="45" x2="610" y2="45"/><line x1="40" y1="105" x2="610" y2="105"/><line x1="40" y1="165" x2="610" y2="165"/>
+              </g>
+              <path class="draw-path" d="M 40 165 C 190 158, 320 90, 600 45" fill="none" stroke="var(--accent-primary)" stroke-width="3.5" stroke-linecap="round"/>
+              <path class="draw-path" d="M 40 165 C 210 165, 360 150, 600 92" fill="none" stroke="var(--accent-secondary)" stroke-width="3" stroke-dasharray="6 4"/>
+              <circle cx="40" cy="165" r="5" fill="var(--accent-primary)"/>
+              <circle cx="600" cy="45" r="6" fill="var(--accent-gold)" class="radar-ring"/>
+              <text x="48" y="34" fill="var(--accent-primary)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">RAILCONNECT EXPRESS (ZERO SECURITY WAIT)</text>
+              <text x="600" y="114" text-anchor="end" fill="var(--accent-secondary)" font-family="JetBrains Mono, monospace" font-size="10.5">HIGHWAY / SHORT-HAUL TRANSFER LAG</text>
+            </svg>
+          </div>
+
+          <div class="surface-card bento-span-5" style="padding:26px;display:grid;gap:14px;" id="compareMetricsBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW SECTION B: 24-HOUR PEAK DENSITY & UPGRADE HEATMAP -->
+    <section class="section-pad-sm obsidian-band">
+      <div class="obsidian-glow-mesh"></div>
+      <div class="container" style="position:relative;z-index:2;">
+        <div class="flex-between" style="margin-bottom:22px;">
+          <div>
+            <div class="eyebrow eyebrow--gold">Smart Seat Forecast</div>
+            <h2 class="display-md" data-split="scroll" style="margin-top:6px;">Departure Window Crowd Heatmap</h2>
+          </div>
+          <span class="font-mono" id="heatmapSelectedReadout" style="font-size:0.82rem;color:var(--accent-gold);">SELECT WINDOW TO INSPECT LOAD</span>
+        </div>
+
+        <div class="density-grid" id="searchHeatmapGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="rc-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/split-type@0.3.4/umd/index.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const Data = window.RailConnectData;
+      const App = window.RailConnectApp;
+      const db = Data.getDB();
+
+      const params = new URLSearchParams(window.location.search);
+      const originSel = document.getElementById('srOrigin');
+      const destSel = document.getElementById('srDest');
+      const dateInput = document.getElementById('srDate');
+      const sortSel = document.getElementById('srSort');
+      const listEl = document.getElementById('searchResultsList');
+
+      const stationOptions = `<option value="ALL">All Stations</option>` +
+        db.stations.map((s) => `<option value="${s.code}">${s.code} — ${s.name}</option>`).join('');
+      originSel.innerHTML = stationOptions;
+      destSel.innerHTML = stationOptions;
+
+      const defaultDate = new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 10);
+      originSel.value = params.get('from') || 'ALL';
+      destSel.value = params.get('to') || 'ALL';
+      dateInput.value = params.get('date') || defaultDate;
+
+      let activeMode = params.get('mode') || 'all';
+      let activeClass = 'all';
+
+      document.querySelectorAll('.js-preset-route').forEach((btn) => {
+        btn.style.cursor = 'pointer';
+        btn.addEventListener('click', () => {
+          originSel.value = btn.dataset.from;
+          destSel.value = btn.dataset.to;
+          renderResults();
+        });
+      });
+
+      document.querySelectorAll('#modeFilterBar .filter-pill').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.mode === activeMode);
+        btn.addEventListener('click', () => {
+          activeMode = btn.dataset.mode;
+          document.querySelectorAll('#modeFilterBar .filter-pill').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          renderResults();
+        });
+      });
+
+      document.querySelectorAll('#classFilterBar .filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeClass = btn.dataset.cls;
+          document.querySelectorAll('#classFilterBar .filter-pill').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          renderResults();
+        });
+      });
+
+      document.getElementById('srSwapBtn').addEventListener('click', (e) => {
+        e.currentTarget.classList.toggle('is-rotated');
+        const tmp = originSel.value;
+        originSel.value = destSel.value;
+        destSel.value = tmp;
+        renderResults();
+      });
+
+      document.getElementById('searchQueryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        renderResults();
+      });
+
+      document.getElementById('srShowAllBtn').addEventListener('click', () => {
+        originSel.value = 'ALL';
+        destSel.value = 'ALL';
+        activeMode = 'all';
+        activeClass = 'all';
+        document.querySelectorAll('#modeFilterBar .filter-pill').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === 'all'));
+        document.querySelectorAll('#classFilterBar .filter-pill').forEach((b) => b.classList.toggle('is-active', b.dataset.cls === 'all'));
+        renderResults();
+      });
+
+      sortSel.addEventListener('change', renderResults);
+
+      function renderResults() {
+        const freshDB = Data.getDB();
+        const fromVal = originSel.value;
+        const toVal = destSel.value;
+        const travelDate = dateInput.value || defaultDate;
+
+        let routes = freshDB.routes.filter((r) => {
+          if (fromVal !== 'ALL' && r.from !== fromVal) return false;
+          if (toVal !== 'ALL' && r.to !== toVal) return false;
+          if (activeMode !== 'all' && r.mode !== activeMode) return false;
+          if (activeClass !== 'all' && !r.classes.includes(activeClass)) return false;
+          return true;
+        });
+
+        let fallbackNote = '';
+        if (routes.length === 0 && (fromVal !== 'ALL' || toVal !== 'ALL')) {
+          fallbackNote = `<div class="surface-card" style="padding:18px 22px;border-color:var(--accent-primary);">
+            <strong>No direct non-stop run for ${fromVal} → ${toVal}</strong> — displaying all active network corridors for seamless skywalk transfer at MGR Chennai Central (MAS) or Coimbatore (CBE).
+          </div>`;
+          routes = freshDB.routes.filter((r) => {
+            if (activeMode !== 'all' && r.mode !== activeMode) return false;
+            if (activeClass !== 'all' && !r.classes.includes(activeClass)) return false;
+            return true;
+          });
+        }
+
+        const sortKey = sortSel.value;
+        routes.sort((a, b) => {
+          if (sortKey === 'duration') return a.durationMins - b.durationMins;
+          if (sortKey === 'fare') {
+            const fa = Data.calculateFare(a.distanceKm, activeClass !== 'all' ? activeClass : a.classes[a.classes.length - 1]).total;
+            const fb = Data.calculateFare(b.distanceKm, activeClass !== 'all' ? activeClass : b.classes[b.classes.length - 1]).total;
+            return fa - fb;
+          }
+          return a.dep.localeCompare(b.dep);
+        });
+
+        document.getElementById('searchSummaryCount').textContent = `${routes.length} CORRIDOR${routes.length === 1 ? '' : 'S'} FOUND`;
+
+        if (routes.length === 0) {
+          listEl.innerHTML = `<div class="surface-card" style="padding:40px;text-align:center;">
+            <h3 class="display-sm">No Matching Services</h3>
+            <p class="text-muted" style="margin-top:8px;">Try selecting "All Classes" or "Show All" corridors.</p>
+          </div>`;
+          return;
+        }
+
+        listEl.innerHTML =
+          fallbackNote +
+          routes
+            .map((r) => {
+              const fromSt = Data.getStation(r.from);
+              const toSt = Data.getStation(r.to);
+              const isMetro = r.mode === 'metro';
+              const targetCls = activeClass !== 'all' && r.classes.includes(activeClass) ? activeClass : r.classes[0];
+              const seatsOpen = Data.getAvailableSeatCount(r, travelDate);
+              const baseFare = Data.calculateFare(r.distanceKm, targetCls, 1, 'general').total;
+              const speedRatio = Math.min(96, Math.max(26, Math.round((r.distanceKm / Math.max(r.durationMins, 15)) * 75)));
+
+              const classChips = r.classes
+                .map((c) => {
+                  const f = Data.calculateFare(r.distanceKm, c, 1, 'general').total;
+                  return `<a href="booking.html?route=${encodeURIComponent(r.id)}&class=${encodeURIComponent(c)}&date=${travelDate}" class="badge ${c === targetCls ? (isMetro ? 'badge--metro' : 'badge--railway') : 'badge--neutral'}">${c} • ${Data.formatCurrency(f)}</a>`;
+                })
+                .join('');
+
+              return `
+                <article class="ticket-stub-result">
+                  <div class="ticket-stub-left">
+                    <div class="flex-between">
+                      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <span class="badge ${isMetro ? 'badge--metro' : 'badge--railway'}">${isMetro ? 'Rapid Metro' : 'Grand Express'}</span>
+                        <span class="font-mono" style="font-size:0.82rem;font-weight:700;">${r.number}</span>
+                        <span class="badge badge--gold">${r.status}</span>
+                      </div>
+                      <span class="font-mono text-muted" style="font-size:0.78rem;">Platform ${r.platform}</span>
+                    </div>
+
+                    <div>
+                      <h2 class="display-sm">${r.name}</h2>
+                      <p class="text-muted" style="font-size:0.86rem;margin-top:4px;">${r.tagline}</p>
+                    </div>
+
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                      ${classChips}
+                    </div>
+                  </div>
+
+                  <div class="ticket-stub-mid">
+                    <div class="flex-between">
+                      <div>
+                        <div class="font-mono" style="font-size:1.45rem;font-weight:700;">${r.dep}</div>
+                        <div class="font-mono text-muted" style="font-size:0.78rem;">${fromSt.code} • ${fromSt.city}</div>
+                      </div>
+                      <div style="text-align:right;">
+                        <div class="font-mono" style="font-size:1.45rem;font-weight:700;">${r.arr}</div>
+                        <div class="font-mono text-muted" style="font-size:0.78rem;">${toSt.code} • ${toSt.city}</div>
+                      </div>
+                    </div>
+
+                    <div class="duration-track-bar">
+                      <div class="duration-track-fill ${isMetro ? 'duration-track-fill--metro' : ''}" data-fill-width="${speedRatio}%"></div>
+                    </div>
+
+                    <div class="flex-between font-mono text-muted" style="font-size:0.75rem;">
+                      <span>${r.duration} (${r.distanceKm} km)</span>
+                      <span>${r.frequency}</span>
+                    </div>
+                  </div>
+
+                  <div class="ticket-stub-right">
+                    <div style="text-align:right;">
+                      <div class="field-label">${targetCls} Tariff</div>
+                      <div class="font-mono" style="font-size:1.65rem;font-weight:700;color:var(--accent-primary);margin-top:2px;">${Data.formatCurrency(baseFare)}</div>
+                      <div class="font-mono" style="font-size:0.74rem;color:var(--accent-secondary);margin-top:4px;font-weight:600;">● ${seatsOpen} seats open</div>
+                    </div>
+                    <a href="booking.html?route=${encodeURIComponent(r.id)}&class=${encodeURIComponent(targetCls)}&date=${travelDate}" class="btn btn-primary btn-sm" data-magnetic>
+                      Select Seat →
+                    </a>
+                  </div>
+                </article>
+              `;
+            })
+            .join('');
+
+        App.initSpotlightCards(listEl);
+
+        requestAnimationFrame(() => {
+          listEl.querySelectorAll('.duration-track-fill').forEach((bar) => {
+            bar.style.width = bar.dataset.fillWidth || '68%';
+          });
+          if (window.gsap) {
+            gsap.from('.ticket-stub-result', {
+              y: 26,
+              opacity: 0,
+              duration: 0.55,
+              stagger: 0.06,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity'
+            });
+          }
+        });
+      }
+
+      renderResults();
+
+      // New Section A: Speed & Carbon Comparison Matrix
+      const cmpData = {
+        'MAS-SBC': {
+          badge: '4h 45m City-Center to City-Center',
+          rows: [
+            { label: 'Pre-Boarding Wait', rail: '5 mins QR Gate', alt: '95 mins Airport Check-in' },
+            { label: 'Carbon Footprint', rail: '9.2 kg CO₂', alt: '52.8 kg CO₂' },
+            { label: 'Luggage Allowance', rail: '40 kg Included', alt: '15 kg Cabin Cap' }
+          ]
+        },
+        'MAS-MAA': {
+          badge: '32 mins Guaranteed Viaduct Link',
+          rows: [
+            { label: 'Peak Headway', rail: 'Every 6 mins', alt: '45–75 min Highway Jam' },
+            { label: 'Skywalk Drop', rail: 'Direct Terminal T1/T4', alt: 'Curbside Walk' },
+            { label: 'Ticket Tariff', rail: '₹96 Smart Token', alt: '₹650+ Surge Cab' }
+          ]
+        }
+      };
+
+      function renderCompare(key) {
+        const d = cmpData[key];
+        document.getElementById('cmpWinnerBadge').textContent = d.badge;
+        document.getElementById('compareMetricsBox').innerHTML = d.rows
+          .map(
+            (row) => `
+            <div style="padding:14px 16px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-hairline);">
+              <div class="field-label">${row.label}</div>
+              <div class="flex-between" style="margin-top:6px;">
+                <span class="font-mono" style="font-weight:700;color:var(--accent-primary);">${row.rail}</span>
+                <span class="font-mono text-muted" style="font-size:0.8rem;text-decoration:line-through;">${row.alt}</span>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+      document.querySelectorAll('#compareCorridorBar .filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#compareCorridorBar .filter-pill').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          renderCompare(btn.dataset.cmp);
+        });
+      });
+      renderCompare('MAS-SBC');
+
+      // New Section B: Departure Heatmap
+      const windows = [
+        { slot: '05:30 – 07:30', load: 78, tag: 'Morning Shatabdi Rush', advice: 'Book 2 days prior' },
+        { slot: '08:00 – 10:00', load: 91, tag: 'Peak Metro & Airport', advice: 'Use Smart QR Gate' },
+        { slot: '10:30 – 13:00', load: 42, tag: 'Quiet Lounge Window', advice: '96% Lounge Upgrade Chance' },
+        { slot: '13:30 – 16:00', load: 54, tag: 'Vaigai Afternoon Run', advice: 'Abundant Window Seats' },
+        { slot: '16:30 – 19:30', load: 86, tag: 'Tech Corridor Return', advice: '5-min Metro Frequency' },
+        { slot: '20:30 – 23:00', load: 64, tag: 'Nilgiri Sleeper Dispatch', advice: '1A Coupes Available' }
+      ];
+      let selWin = 2;
+      function renderHeatmap() {
+        const w = windows[selWin];
+        document.getElementById('heatmapSelectedReadout').textContent = `${w.slot} // ${w.tag.toUpperCase()} — ${w.advice.toUpperCase()}`;
+        document.getElementById('searchHeatmapGrid').innerHTML = windows
+          .map(
+            (item, idx) => `
+            <button type="button" class="density-slot ${idx === selWin ? 'is-selected' : ''}" data-idx="${idx}">
+              <div class="font-mono" style="font-size:0.86rem;font-weight:700;color:#F5F1EB;">${item.slot}</div>
+              <div style="font-size:0.78rem;color:var(--obsidian-muted);margin-top:4px;">${item.tag}</div>
+              <div class="font-mono" style="font-size:0.74rem;margin-top:8px;color:${item.load > 80 ? 'var(--accent-primary)' : '#34D399'};">${item.load}% Load</div>
+            </button>
+          `
+          )
+          .join('');
+        document.querySelectorAll('#searchHeatmapGrid .density-slot').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selWin = Number(btn.dataset.idx);
+            renderHeatmap();
+          });
+        });
+      }
+      renderHeatmap();
+    })();
+  </script>
+</body>
+</html>
+
+

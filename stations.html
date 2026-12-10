@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Station Hubs &amp; Skywalk Interchanges — RailConnect</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('railconnect_theme') || 'light');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png" />
+</head>
+<body>
+  <div id="rc-header"></div>
+
+  <main>
+    <section class="page-hero page-hero--editorial">
+      <div class="page-hero-backdrop">
+        <img src="assets/images/station-central.jpg" data-parallax="12" alt="MGR Chennai Central Glass Skywalk & Heritage Concourse" />
+        <div class="page-hero-scrim"></div>
+      </div>
+
+      <div class="container">
+        <div class="page-hero-grid">
+          <div>
+            <div class="eyebrow eyebrow--gold">Architectural Terminal Atlas</div>
+            <h1 class="display-xl" data-split="hero" style="margin-top:8px;">
+              Station Hubs &amp; <span class="font-serif-italic" style="color:#34D399;">Skywalks</span>
+            </h1>
+          </div>
+          <div class="page-hero-meta">
+            <span class="hud-corner-coords">10 INTEGRATED TERMINALS // ZERO-TRANSFER</span>
+            <span class="badge badge--metro">Rail-to-Metro Seamless Link</span>
+          </div>
+        </div>
+
+        <div class="filter-bar" id="stationFilterBar" style="margin-top:26px;">
+          <button type="button" class="filter-pill is-active" data-type="ALL">All Hubs</button>
+          <button type="button" class="filter-pill" data-type="Interchange Hub">Interchange Hubs</button>
+          <button type="button" class="filter-pill filter-pill--metro" data-type="Rapid Metro">Rapid Metro</button>
+          <button type="button" class="filter-pill" data-type="Heritage Rail">Heritage Rail</button>
+          <button type="button" class="filter-pill" data-type="Mountain Terminal">Mountain Terminal</button>
+        </div>
+      </div>
+    </section>
+
+    <div data-marquee-mount></div>
+
+    <!-- Midnight Pullman Obsidian Skywalk Spotlight Console -->
+    <section class="section-pad-sm">
+      <div class="container">
+        <div class="surface-card obsidian-band" id="hubSpotlightCard" style="padding:32px;margin-bottom:32px;"></div>
+
+        <!-- Station Cards Grid -->
+        <div class="grid-2" id="stationsGrid"></div>
+      </div>
+    </section>
+
+    <!-- NEW SECTION A: STAIRCASE EDITORIAL GALLERY — CONCOURSE ARCHITECTURE -->
+    <section class="section-pad" style="border-top:1px solid var(--border-hairline);">
+      <div class="container">
+        <div class="flex-between" style="margin-bottom:32px;">
+          <div>
+            <div class="eyebrow">Architectural Spaces</div>
+            <h2 class="display-lg" data-split="scroll" style="margin-top:8px;">Concourses &amp; <span class="font-serif-italic" style="color:var(--accent-primary);">Private Lounges</span></h2>
+          </div>
+          <a href="booking.html?class=Lounge" class="btn btn-primary btn-sm" data-cursor="BOOK LOUNGE">Book Lounge Access →</a>
+        </div>
+
+        <div class="staircase-grid">
+          <article class="surface-card staircase-card reveal-up" style="overflow:hidden;" data-tilt-card>
+            <div style="position:relative;height:250px;overflow:hidden;">
+              <img src="assets/images/station-heritage-brass.jpg" data-parallax="10" alt="Heritage Brass Concourse" style="width:100%;height:115%;object-fit:cover;" />
+              <span class="badge badge--gold" style="position:absolute;top:14px;left:14px;background:rgba(15,13,11,0.78);">01 • LEVEL G</span>
+            </div>
+            <div style="padding:24px;">
+              <h3 class="display-sm">Brass Vaulted Heritage Hall</h3>
+              <p class="text-muted" style="font-size:0.88rem;margin-top:8px;">Restored travertine concourses with acoustic brass arches guiding guests directly to mainline express bays.</p>
+            </div>
+          </article>
+
+          <article class="surface-card staircase-card reveal-up" style="overflow:hidden;" data-tilt-card>
+            <div style="position:relative;height:250px;overflow:hidden;">
+              <img src="assets/images/station-metro-skywalk.jpg" data-parallax="10" alt="Skywalk Metro Viaduct" style="width:100%;height:115%;object-fit:cover;" />
+              <span class="badge badge--metro" style="position:absolute;top:14px;left:14px;background:rgba(15,13,11,0.78);color:#34D399;">02 • LEVEL B2</span>
+            </div>
+            <div style="padding:24px;">
+              <h3 class="display-sm">Emerald Skywalk Link</h3>
+              <p class="text-muted" style="font-size:0.88rem;margin-top:8px;">Zero-exposure elevated and subterranean glass bridges connecting Railway arrivals directly into Rapid Metro turnstiles.</p>
+            </div>
+          </article>
+
+          <article class="surface-card staircase-card reveal-up" style="overflow:hidden;" data-tilt-card>
+            <div style="position:relative;height:250px;overflow:hidden;">
+              <img src="assets/images/station-pullman-lounge.jpg" data-parallax="10" alt="Walnut Pullman Salon Lounge" style="width:100%;height:115%;object-fit:cover;" />
+              <span class="badge badge--railway" style="position:absolute;top:14px;left:14px;background:rgba(15,13,11,0.78);color:#E5B976;">03 • SALON</span>
+            </div>
+            <div style="padding:24px;">
+              <h3 class="display-sm">Pullman Walnut Lounge</h3>
+              <p class="text-muted" style="font-size:0.88rem;margin-top:8px;">Complimentary for First Class Lounge &amp; 1A travelers featuring espresso bars, shower suites, and luggage valets.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW SECTION B: LIVE TERMINAL GATE & ACCESSIBILITY TELEMETRY MATRIX -->
+    <section class="section-pad-sm obsidian-band">
+      <div class="obsidian-glow-mesh"></div>
+      <div class="container" style="position:relative;z-index:2;">
+        <div class="flex-between" style="margin-bottom:24px;">
+          <div>
+            <div class="eyebrow eyebrow--gold">Barrier-Free Mobility</div>
+            <h2 class="display-md" data-split="scroll" style="margin-top:6px;">Terminal Gates, Buggies &amp; EV Valet Bays</h2>
+          </div>
+          <div class="filter-bar" id="gateAccessFilter">
+            <button type="button" class="filter-pill is-active" data-gate="ALL">All Gates</button>
+            <button type="button" class="filter-pill filter-pill--metro" data-gate="STEPFREE">Step-Free Lift</button>
+            <button type="button" class="filter-pill" data-gate="EV">EV Charging</button>
+          </div>
+        </div>
+
+        <div class="bento-mosaic" id="stationGatesGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="rc-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/split-type@0.3.4/umd/index.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const Data = window.RailConnectData;
+      const App = window.RailConnectApp;
+      const params = new URLSearchParams(window.location.search);
+
+      let activeType = 'ALL';
+      let selectedCode = params.get('hub') || 'MAS';
+      let activeLayer = 'ALL';
+
+      document.querySelectorAll('#stationFilterBar .filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeType = btn.dataset.type;
+          document.querySelectorAll('#stationFilterBar .filter-pill').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          renderStations();
+        });
+      });
+
+      function renderSpotlight(code) {
+        const st = Data.getStation(code);
+        const spot = document.getElementById('hubSpotlightCard');
+        const expressOpacity = activeLayer === 'ALL' || activeLayer === 'EXPRESS' ? 1 : 0.2;
+        const skyOpacity = activeLayer === 'ALL' || activeLayer === 'SKYWALK' ? 1 : 0.2;
+        const metroOpacity = activeLayer === 'ALL' || activeLayer === 'METRO' ? 1 : 0.2;
+
+        spot.innerHTML = `
+          <div class="obsidian-glow-mesh"></div>
+          <div class="grid-2" style="align-items:center;gap:30px;position:relative;z-index:2;">
+            <div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                <span class="badge badge--gold">${st.code}</span>
+                <span class="badge badge--metro">${st.type}</span>
+                <span class="font-mono text-muted" style="font-size:0.78rem;">Peak Flow: ${st.peakDailyFlow || '110k pax'}</span>
+              </div>
+              <h2 class="display-md">${st.name}</h2>
+              <p class="text-muted" style="margin-top:8px;">${st.skywalk}</p>
+              <div class="font-mono text-muted" style="font-size:0.78rem;margin-top:10px;">${st.platformSummary || st.platforms + ' Platforms'} • ${st.address || st.city}</div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;">
+                ${(st.facilities || []).map((f) => `<span class="badge badge--neutral">✦ ${f}</span>`).join('')}
+              </div>
+
+              <div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;">
+                <a href="search.html?from=${encodeURIComponent(st.code)}" class="btn btn-primary btn-sm">Departures from ${st.code} →</a>
+                <a href="schedule.html" class="btn btn-outline btn-sm">Live Platform Board</a>
+              </div>
+            </div>
+
+            <!-- Interactive Multi-Level Animated Platform & Skywalk Schematic SVG -->
+            <div style="padding:20px;border-radius:18px;background:rgba(12,11,9,0.85);border:1px solid rgba(229,185,118,0.28);">
+              <div class="flex-between" style="margin-bottom:12px;">
+                <span class="field-label" style="color:var(--accent-gold);">Multi-Level Schematic — ${st.code}</span>
+                <span class="font-mono" style="font-size:0.72rem;color:#34D399;">● TRANSFER: 2 MIN</span>
+              </div>
+
+              <div class="filter-bar" style="margin-bottom:12px;">
+                <button type="button" class="filter-pill btn-sm ${activeLayer === 'ALL' ? 'is-active' : ''}" data-layer="ALL" style="padding:5px 11px;font-size:0.72rem;">All Levels</button>
+                <button type="button" class="filter-pill btn-sm ${activeLayer === 'EXPRESS' ? 'is-active' : ''}" data-layer="EXPRESS" style="padding:5px 11px;font-size:0.72rem;">Mainline Rail</button>
+                <button type="button" class="filter-pill btn-sm ${activeLayer === 'SKYWALK' ? 'is-active' : ''}" data-layer="SKYWALK" style="padding:5px 11px;font-size:0.72rem;">Skywalk Bridge</button>
+                <button type="button" class="filter-pill filter-pill--metro btn-sm ${activeLayer === 'METRO' ? 'is-active' : ''}" data-layer="METRO" style="padding:5px 11px;font-size:0.72rem;">Metro B2</button>
+              </div>
+
+              <svg viewBox="0 0 540 230" style="width:100%;height:auto;" aria-label="Station Platform Schematic">
+                <g opacity="${expressOpacity}" style="transition:opacity 0.3s ease;">
+                  <path class="draw-path" data-draw-immediate="true" d="M 20 55 L 520 55" fill="none" stroke="var(--accent-primary)" stroke-width="4" stroke-linecap="round"/>
+                  <path class="draw-path" data-draw-immediate="true" d="M 20 92 L 520 92" fill="none" stroke="#E5B976" stroke-width="2" stroke-dasharray="8 6"/>
+                  <rect x="70" y="47" width="46" height="16" rx="8" fill="#E5B976">
+                    <animate attributeName="x" values="40;430;40" dur="6.5s" repeatCount="indefinite"/>
+                  </rect>
+                  <text x="24" y="38" fill="#F5F1EB" font-family="JetBrains Mono, monospace" font-size="10.5">LEVEL G // EXPRESS P1–P${Math.max(2, st.platforms - 2)}</text>
+                </g>
+
+                <g opacity="${skyOpacity}" style="transition:opacity 0.3s ease;">
+                  <path class="draw-path" data-draw-immediate="true" d="M 270 55 L 270 176" fill="none" stroke="rgba(229,185,118,0.22)" stroke-width="14"/>
+                  <path class="draw-path" data-draw-immediate="true" d="M 270 55 L 270 176" fill="none" stroke="#E5B976" stroke-width="2.5" stroke-dasharray="4 3"/>
+                  <circle cx="270" cy="55" r="14" fill="none" stroke="var(--accent-primary)" stroke-width="1.5" class="radar-ring"/>
+                  <circle cx="270" cy="55" r="7" fill="var(--accent-primary)"/>
+                  <text x="288" y="124" fill="#E5B976" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">GLASS SKYWALK ESCALATOR</text>
+                </g>
+
+                <g opacity="${metroOpacity}" style="transition:opacity 0.3s ease;">
+                  <path class="draw-path" data-draw-immediate="true" d="M 30 176 L 510 176" fill="none" stroke="#34D399" stroke-width="4.5" stroke-linecap="round"/>
+                  <rect x="380" y="169" width="38" height="14" rx="7" fill="#34D399">
+                    <animate attributeName="x" values="450;60;450" dur="4.2s" repeatCount="indefinite"/>
+                  </rect>
+                  <circle cx="270" cy="176" r="14" fill="none" stroke="#34D399" stroke-width="1.5" class="radar-ring"/>
+                  <circle cx="270" cy="176" r="7" fill="#34D399"/>
+                  <text x="34" y="206" fill="#34D399" font-family="JetBrains Mono, monospace" font-size="10.5">LEVEL B2 // METRO ${(st.metroLines || ['Express'])[0].toUpperCase()}</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        `;
+        App.initSVGPathDraw(spot);
+
+        spot.querySelectorAll('[data-layer]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeLayer = btn.dataset.layer;
+            renderSpotlight(code);
+          });
+        });
+      }
+
+      function renderStations() {
+        const db = Data.getDB();
+        const grid = document.getElementById('stationsGrid');
+        const list = db.stations.filter((s) => activeType === 'ALL' || s.type === activeType);
+
+        grid.innerHTML = list
+          .map((s, idx) => {
+            const isSel = s.code === selectedCode;
+            const isMetro = s.type === 'Rapid Metro';
+            return `
+              <article class="surface-card" style="padding:26px;border-color:${isSel ? 'var(--accent-primary)' : 'var(--border-hairline)'};display:flex;flex-direction:column;justify-content:space-between;gap:14px;" data-tilt-card>
+                <div>
+                  <div class="flex-between">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <span class="font-mono" style="font-size:1.45rem;font-weight:700;color:var(--accent-primary);">${s.code}</span>
+                      <span class="font-mono text-muted" style="font-size:0.72rem;">HUB 0${idx + 1}</span>
+                    </div>
+                    <span class="badge ${isMetro ? 'badge--metro' : 'badge--railway'}">${s.type}</span>
+                  </div>
+                  <h3 class="display-sm" style="margin-top:8px;">${s.name}</h3>
+                  <div class="text-muted" style="font-size:0.86rem;margin-top:2px;">${s.city} • ${s.platforms} Platforms • ${s.peakDailyFlow || '80k pax'}</div>
+                  <p class="text-muted" style="font-size:0.88rem;margin-top:10px;">${s.skywalk}</p>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;">
+                    ${(s.facilities || []).slice(0, 4).map((f) => `<span class="badge badge--neutral">${f}</span>`).join('')}
+                  </div>
+                </div>
+                <div class="flex-between" style="padding-top:14px;border-top:1px solid var(--border-hairline);">
+                  <button type="button" class="btn btn-outline btn-sm js-inspect-hub" data-code="${s.code}">
+                    Inspect Skywalk Schematic
+                  </button>
+                  <a href="search.html?from=${encodeURIComponent(s.code)}" class="btn btn-primary btn-sm">Departures →</a>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        App.initTiltCards(grid);
+        grid.querySelectorAll('.js-inspect-hub').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedCode = btn.dataset.code;
+            renderSpotlight(selectedCode);
+            renderStations();
+            window.scrollTo({ top: 180, behavior: 'smooth' });
+          });
+        });
+      }
+
+      renderSpotlight(selectedCode);
+      renderStations();
+
+      // New Section B: Terminal Gate Matrix
+      const gates = [
+        { code: 'G-01', title: 'North Brass Portico', hub: 'MAS Central', wait: '1 min QR Gate', tags: ['STEPFREE', 'EV'], desc: 'Priority Pullman valet drop-off, senior golf-cart loop, and luggage scan.' },
+        { code: 'G-04', title: 'Skywalk B2 Escalator Bank', hub: 'MAS ↔ MAA Metro', wait: '2 min Link', tags: ['STEPFREE'], desc: 'High-speed glass elevators descending straight into Blue & Green Metro concourses.' },
+        { code: 'G-08', title: 'Aerotropolis T1/T4 Skybridge', hub: 'MAA Airport', wait: '90s Walk', tags: ['STEPFREE', 'EV'], desc: 'Flight telemetry check-in pods with contactless baggage induction.' },
+        { code: 'G-12', title: 'OMR Innovation EV Plaza', hub: 'OMR Tech Corridor', wait: 'Instant QR', tags: ['EV', 'STEPFREE'], desc: '16 fast-charge EV taxi & e-scooter bays beneath elevated viaduct arches.' }
+      ];
+
+      function renderGates(filter = 'ALL') {
+        const wrap = document.getElementById('stationGatesGrid');
+        const items = gates.filter((g) => filter === 'ALL' || g.tags.includes(filter));
+        wrap.innerHTML = items
+          .map(
+            (g) => `
+            <div class="surface-card bento-span-6" style="padding:24px;" data-tilt-card>
+              <div class="flex-between">
+                <span class="badge badge--gold">${g.code} • ${g.hub}</span>
+                <span class="font-mono" style="font-size:0.78rem;color:#34D399;">● ${g.wait}</span>
+              </div>
+              <h3 class="display-sm" style="margin-top:10px;">${g.title}</h3>
+              <p class="text-muted" style="font-size:0.86rem;margin-top:6px;">${g.desc}</p>
+            </div>
+          `
+          )
+          .join('');
+        App.initTiltCards(wrap);
+      }
+
+      document.querySelectorAll('#gateAccessFilter .filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#gateAccessFilter .filter-pill').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          renderGates(btn.dataset.gate);
+        });
+      });
+      renderGates('ALL');
+    })();
+  </script>
+</body>
+</html>
+

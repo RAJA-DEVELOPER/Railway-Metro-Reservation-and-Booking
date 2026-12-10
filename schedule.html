@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Schedule &amp; Timings — RailConnect</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('railconnect_theme') || 'light');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png" />
+</head>
+<body>
+  <div id="rc-header"></div>
+
+  <main>
+    <section class="page-hero page-hero--editorial">
+      <div class="page-hero-backdrop">
+        <img src="assets/images/hero-schedule-board.jpg" data-parallax="12" alt="Grand Railway Terminal Concourse" />
+        <div class="page-hero-scrim"></div>
+      </div>
+
+      <div class="container">
+        <div class="page-hero-grid">
+          <div>
+            <div class="eyebrow eyebrow--gold">Solari Concourse Telemetry</div>
+            <h1 class="display-xl" data-split="hero" style="margin-top:8px;">
+              Live Departure <span class="font-serif-italic" style="color:var(--accent-gold);">Timetable</span>
+            </h1>
+          </div>
+          <div class="page-hero-meta">
+            <div class="field-label">Central Signal Master Clock</div>
+            <div style="display:flex;gap:8px;align-items:center;padding:12px 16px;border-radius:14px;background:rgba(15,13,11,0.82);border:1px solid rgba(229,185,118,0.32);" id="liveFlipClock">
+              <span class="flip-digit-box" style="font-size:1.3rem;">--</span>
+              <span class="font-mono" style="color:var(--accent-gold);">:</span>
+              <span class="flip-digit-box" style="font-size:1.3rem;">--</span>
+              <span class="font-mono" style="color:var(--accent-gold);">:</span>
+              <span class="flip-digit-box" style="font-size:1.3rem;">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-between" style="margin-top:28px;gap:14px;">
+          <div class="filter-bar" id="schedModeBar">
+            <button type="button" class="filter-pill is-active" data-mode="all">All Departures</button>
+            <button type="button" class="filter-pill" data-mode="railway">Express Railways</button>
+            <button type="button" class="filter-pill filter-pill--metro" data-mode="metro">Rapid Metros</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <label class="field-label" for="schedHubFilter">Origin Hub:</label>
+            <select class="field-select" id="schedHubFilter" style="width:auto;min-width:230px;"></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div data-marquee-mount></div>
+
+    <section class="section-pad-sm">
+      <div class="container">
+        <div id="scheduleBoardList" style="display:grid;gap:18px;"></div>
+      </div>
+    </section>
+
+    <!-- NEW SECTION A: GUARANTEED SKYWALK CONNECTION PAIRINGS -->
+    <section class="section-pad-sm" style="border-top:1px solid var(--border-hairline);">
+      <div class="container">
+        <div class="flex-between" style="margin-bottom:26px;">
+          <div>
+            <div class="eyebrow eyebrow--metro">Synchronized Transfers</div>
+            <h2 class="display-md" data-split="scroll" style="margin-top:6px;">Guaranteed Rail-to-Metro Pairings</h2>
+          </div>
+          <span class="badge badge--gold">Hold Protection Active</span>
+        </div>
+
+        <div class="bento-mosaic">
+          <div class="surface-card bento-span-7" style="padding:26px;display:grid;gap:16px;">
+            <div class="flex-between">
+              <span class="font-mono text-muted" style="font-size:0.76rem;">LIVE CONNECTION BRIDGE // CENTRAL HUB</span>
+              <span class="badge badge--success">● 0% MISSED CONNECTIONS</span>
+            </div>
+            <svg viewBox="0 0 600 175" style="width:100%;height:auto;" aria-label="Guaranteed Transfer Bridge">
+              <path class="draw-path" d="M 30 50 L 290 50 C 330 50, 330 125, 370 125 L 570 125" fill="none" stroke="var(--accent-primary)" stroke-width="3.5" stroke-linecap="round"/>
+              <path class="draw-path" d="M 30 125 L 570 125" fill="none" stroke="var(--accent-secondary)" stroke-width="2.5" stroke-dasharray="6 5"/>
+              <circle cx="30" cy="50" r="6" fill="var(--accent-primary)"/>
+              <circle cx="290" cy="50" r="6" fill="var(--accent-gold)" class="radar-ring"/>
+              <circle cx="370" cy="125" r="6" fill="var(--accent-secondary)"/>
+              <circle cx="570" cy="125" r="6" fill="var(--accent-secondary)"/>
+              <text x="34" y="34" fill="var(--ink-primary)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">EXPRESS ARRIVAL P-01</text>
+              <text x="330" y="92" text-anchor="middle" fill="var(--accent-gold)" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">2 MIN SKYWALK ESCALATOR</text>
+              <text x="566" y="150" text-anchor="end" fill="var(--accent-secondary)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">AIRPORT / OMR METRO DEPARTURE</text>
+            </svg>
+          </div>
+
+          <div class="bento-span-5" style="display:grid;gap:14px;" id="schedPairingsStack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW SECTION B: SIGNAL & TRACTION TELEMETRY MOSAIC -->
+    <section class="section-pad-sm obsidian-band">
+      <div class="obsidian-glow-mesh"></div>
+      <div class="container" style="position:relative;z-index:2;">
+        <div class="flex-between" style="margin-bottom:24px;">
+          <div>
+            <div class="eyebrow eyebrow--gold">Block Telemetry</div>
+            <h2 class="display-md" data-split="scroll" style="margin-top:6px;">Catenary Power &amp; Corridor Conditions</h2>
+          </div>
+          <a href="maintenance.html" class="btn btn-outline btn-sm">Signal Status Console →</a>
+        </div>
+
+        <div class="grid-4">
+          <div class="surface-card" style="padding:22px;" data-tilt-card>
+            <div class="field-label">Overhead Traction</div>
+            <div class="kpi-number" style="margin-top:8px;color:var(--accent-gold);font-size:2rem;">25 kV</div>
+            <div class="text-muted" style="font-size:0.84rem;margin-top:4px;">50 Hz AC Regenerative Spine</div>
+          </div>
+          <div class="surface-card" style="padding:22px;" data-tilt-card>
+            <div class="field-label">Nilgiri Crest Climate</div>
+            <div class="kpi-number" style="margin-top:8px;color:#34D399;font-size:2rem;">16°C</div>
+            <div class="text-muted" style="font-size:0.84rem;margin-top:4px;">Light Mist • Track Visibility 100%</div>
+          </div>
+          <div class="surface-card" style="padding:22px;" data-tilt-card>
+            <div class="field-label">CBTC Interlocking</div>
+            <div class="kpi-number text-accent" style="margin-top:8px;font-size:2rem;">99.8%</div>
+            <div class="text-muted" style="font-size:0.84rem;margin-top:4px;">Zero-Collision Block Clearance</div>
+          </div>
+          <div class="surface-card" style="padding:22px;" data-tilt-card>
+            <div class="field-label">Active Track Blocks</div>
+            <div class="eq-bars" style="margin-top:12px;">
+              <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+            </div>
+            <div class="text-muted" style="font-size:0.84rem;margin-top:8px;">42 Block Sectors Synchronized</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="rc-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/split-type@0.3.4/umd/index.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const Data = window.RailConnectData;
+      const App = window.RailConnectApp;
+      const db = Data.getDB();
+
+      const clockBoxes = document.querySelectorAll('#liveFlipClock .flip-digit-box');
+      function updateClock() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        clockBoxes[0].textContent = pad(now.getHours());
+        clockBoxes[1].textContent = pad(now.getMinutes());
+        clockBoxes[2].textContent = pad(now.getSeconds());
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      const hubSel = document.getElementById('schedHubFilter');
+      hubSel.innerHTML = `<option value="ALL">All Terminal Hubs</option>` +
+        db.stations.map((s) => `<option value="${s.code}">${s.code} — ${s.name}</option>`).join('');
+
+      let activeMode = 'all';
+      document.querySelectorAll('#schedModeBar .filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeMode = btn.dataset.mode;
+          document.querySelectorAll('#schedModeBar .filter-pill').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          renderBoard();
+        });
+      });
+      hubSel.addEventListener('change', renderBoard);
+
+      function renderBoard() {
+        const freshDB = Data.getDB();
+        const hubVal = hubSel.value;
+        const routes = freshDB.routes.filter((r) => {
+          if (activeMode !== 'all' && r.mode !== activeMode) return false;
+          if (hubVal !== 'ALL' && r.from !== hubVal && r.to !== hubVal) return false;
+          return true;
+        });
+
+        const container = document.getElementById('scheduleBoardList');
+        container.innerHTML = routes
+          .map((r, index) => {
+            const isMetro = r.mode === 'metro';
+            const fromSt = Data.getStation(r.from);
+            const toSt = Data.getStation(r.to);
+            const statusClass =
+              r.status.includes('Delayed')
+                ? 'badge--warning'
+                : r.status === 'Boarding'
+                ? 'badge--success'
+                : isMetro
+                ? 'badge--metro'
+                : 'badge--railway';
+
+            const halts = r.halts || [
+              { code: r.from, name: fromSt.name, arr: 'Origin', dep: r.dep, haltMins: 0, platform: r.platform, distanceKm: 0 },
+              { code: r.to, name: toSt.name, arr: r.arr, dep: 'Terminus', haltMins: 0, platform: 'P-01', distanceKm: r.distanceKm }
+            ];
+
+            const haltHtml = halts
+              .map(
+                (h, i) => `
+                <div class="surface-card" style="padding:15px;border-radius:14px;">
+                  <div class="flex-between" style="margin-bottom:6px;">
+                    <span class="font-mono" style="font-size:0.78rem;font-weight:700;color:${isMetro ? 'var(--accent-secondary)' : 'var(--accent-primary)'};">0${i + 1} • ${h.code}</span>
+                    <span class="font-mono text-muted" style="font-size:0.72rem;">${h.platform}</span>
+                  </div>
+                  <div style="font-weight:600;font-size:0.92rem;">${h.name}</div>
+                  <div class="font-mono text-muted" style="font-size:0.76rem;margin-top:6px;">
+                    ARR ${h.arr} • DEP ${h.dep}
+                  </div>
+                  <div class="font-mono" style="font-size:0.72rem;color:var(--ink-faint);margin-top:3px;">
+                    ${h.haltMins > 0 ? `Halt ${h.haltMins}m` : 'Terminal Stop'} • ${h.distanceKm} km
+                  </div>
+                </div>
+              `
+              )
+              .join('');
+
+            return `
+              <div class="schedule-row-card ${index === 0 ? 'is-open' : ''}">
+                <button type="button" class="schedule-row-header js-toggle-sched">
+                  <div style="display:flex;flex-direction:column;gap:6px;">
+                    <span class="font-mono" style="font-weight:700;font-size:0.95rem;">${r.number}</span>
+                    <span class="badge ${isMetro ? 'badge--metro' : 'badge--railway'}">${isMetro ? 'Metro' : 'Express'}</span>
+                  </div>
+
+                  <div>
+                    <div style="font-weight:600;font-size:1.08rem;">${r.name}</div>
+                    <div class="text-muted" style="font-size:0.84rem;margin-top:2px;">${fromSt.name} → ${toSt.name}</div>
+                  </div>
+
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <span class="flip-digit-box">${r.dep}</span>
+                    <span class="font-mono text-muted">→</span>
+                    <span class="flip-digit-box">${r.arr}</span>
+                  </div>
+
+                  <div>
+                    <div class="field-label">Platform</div>
+                    <div class="flip-digit-box" style="margin-top:4px;">${r.platform}</div>
+                  </div>
+
+                  <div>
+                    <span class="badge ${statusClass}">${r.status === 'Boarding' ? '● ' : ''}${r.status}</span>
+                    <div class="font-mono text-muted" style="font-size:0.72rem;margin-top:6px;">${r.frequency}</div>
+                  </div>
+
+                  <div style="justify-self:end;font-family:var(--font-mono);font-size:1.15rem;" class="js-chev">${index === 0 ? '−' : '+'}</div>
+                </button>
+
+                <div class="schedule-accordion-panel">
+                  <div style="padding:18px 28px 0;">
+                    <div class="flex-between" style="margin-bottom:10px;">
+                      <span class="font-mono text-muted" style="font-size:0.74rem;">STATION-BY-STATION HALT CORRIDOR (${r.distanceKm} KM TOTAL)</span>
+                      <a href="booking.html?route=${encodeURIComponent(r.id)}" class="btn btn-primary btn-sm">Book This Service →</a>
+                    </div>
+                    <svg viewBox="0 0 800 36" style="width:100%;height:36px;" aria-hidden="true">
+                      <path class="draw-path" data-draw-immediate="true" d="M 18 18 L 782 18" fill="none" stroke="${isMetro ? 'var(--accent-secondary)' : 'var(--accent-primary)'}" stroke-width="3" stroke-linecap="round"/>
+                      <circle cx="18" cy="18" r="5.5" fill="var(--accent-primary)"/>
+                      <circle cx="270" cy="18" r="4.5" fill="var(--ink-primary)"/>
+                      <circle cx="530" cy="18" r="4.5" fill="var(--ink-primary)"/>
+                      <circle cx="782" cy="18" r="5.5" fill="var(--accent-secondary)"/>
+                      <circle class="train-glide-dot" cx="24" cy="18" r="6" fill="var(--accent-gold)" stroke="#fff" stroke-width="1.5"/>
+                    </svg>
+                  </div>
+                  <div class="halt-timeline">
+                    ${haltHtml}
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        container.querySelectorAll('.js-toggle-sched').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const card = btn.closest('.schedule-row-card');
+            const isOpen = card.classList.toggle('is-open');
+            btn.querySelector('.js-chev').textContent = isOpen ? '−' : '+';
+            if (isOpen) {
+              App.initSVGPathDraw(card);
+            }
+          });
+        });
+
+        App.initSVGPathDraw(container);
+        App.initSpotlightCards(container);
+      }
+
+      renderBoard();
+
+      // New Section A: Guaranteed Transfer Pairings
+      const pairings = [
+        { from: 'RC-16105 Coastal Pullman (Arr 10:25)', to: 'RC-M04 Tech Corridor Metro', buffer: '18 min buffer', link: 'booking.html?route=rc-m04' },
+        { from: 'RC-12007 Coromandel Shatabdi (Dep 06:00)', to: 'RC-M01 Airport Metro Feeder', buffer: '22 min buffer', link: 'booking.html?route=rc-m01' },
+        { from: 'RC-12675 Kovai Sapphire (MAS → CBE)', to: 'RC-22601 Nilgiri Rack Ascent', buffer: '20 min transfer', link: 'booking.html?route=rc-22601' }
+      ];
+      document.getElementById('schedPairingsStack').innerHTML = pairings
+        .map(
+          (p) => `
+          <div class="surface-card" style="padding:18px 20px;" data-tilt-card>
+            <div class="flex-between">
+              <span class="badge badge--metro">${p.buffer}</span>
+              <a href="${p.link}" class="font-mono text-accent" style="font-size:0.76rem;font-weight:700;">Book Link →</a>
+            </div>
+            <div style="font-weight:600;font-size:0.92rem;margin-top:8px;">${p.from}</div>
+            <div class="text-muted" style="font-size:0.82rem;margin-top:3px;">↳ Connects to ${p.to}</div>
+          </div>
+        `
+        )
+        .join('');
+      App.initTiltCards(document.getElementById('schedPairingsStack'));
+    })();
+  </script>
+</body>
+</html>
+

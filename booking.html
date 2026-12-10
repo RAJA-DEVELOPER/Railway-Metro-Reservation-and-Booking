@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Ticket &amp; Select Seat — RailConnect</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('railconnect_theme') || 'light');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png" />
+</head>
+<body>
+  <div id="rc-header"></div>
+
+  <main>
+    <section class="page-hero page-hero--editorial">
+      <div class="page-hero-backdrop">
+        <img src="assets/images/hero-booking-salon.jpg" data-parallax="12" alt="Grand Express Pullman Salon" />
+        <div class="page-hero-scrim"></div>
+      </div>
+      <div class="container">
+        <div class="page-hero-grid">
+          <div>
+            <div class="eyebrow eyebrow--gold">Private Salon Reservation Studio</div>
+            <h1 class="display-xl" data-split="hero" style="margin-top:8px;">
+              Reserve &amp; <span class="font-serif-italic" style="color:var(--accent-gold);">Board</span>
+            </h1>
+          </div>
+          <div class="page-hero-meta">
+            <span class="hud-corner-coords">COACH SVG BLUEPRINT • LIVE QR PASS</span>
+            <span class="badge badge--gold" id="bkTopBadge">STEP 1 OF 4</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div data-marquee-mount></div>
+
+    <section class="section-pad-sm">
+      <div class="container">
+        <!-- 4-Step Wizard Indicator -->
+        <div class="wizard-steps" id="wizardStepsBar">
+          <div class="wizard-step-pill is-active" data-step="1">
+            <span class="wizard-step-num">01</span>
+            <div>
+              <div class="field-label">Corridor</div>
+              <div style="font-weight:600;font-size:0.88rem;">Route &amp; Class</div>
+            </div>
+          </div>
+          <div class="wizard-step-pill" data-step="2">
+            <span class="wizard-step-num">02</span>
+            <div>
+              <div class="field-label">Coach Map</div>
+              <div style="font-weight:600;font-size:0.88rem;">Select Seats</div>
+            </div>
+          </div>
+          <div class="wizard-step-pill" data-step="3">
+            <span class="wizard-step-num">03</span>
+            <div>
+              <div class="field-label">Manifest</div>
+              <div style="font-weight:600;font-size:0.88rem;">Passengers</div>
+            </div>
+          </div>
+          <div class="wizard-step-pill" data-step="4">
+            <span class="wizard-step-num">04</span>
+            <div>
+              <div class="field-label">Boarding Pass</div>
+              <div style="font-weight:600;font-size:0.88rem;">QR &amp; PNR</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="booking-workspace-grid" id="bookingWorkspaceGrid">
+          <!-- Left Main Wizard Panels -->
+          <div>
+            <!-- STEP 1 -->
+            <div class="surface-card wizard-panel" id="bkStep1" style="padding:30px;">
+              <div class="eyebrow">Step 01</div>
+              <h2 class="display-md" style="margin:6px 0 20px;">Choose Service, Class &amp; Quota</h2>
+
+              <div style="display:grid;gap:18px;">
+                <div class="field-group">
+                  <label class="field-label" for="bkRouteSel">Railway or Metro Corridor</label>
+                  <select class="field-select" id="bkRouteSel"></select>
+                </div>
+
+                <div class="grid-3" style="gap:14px;">
+                  <div class="field-group">
+                    <label class="field-label" for="bkDateInput">Travel Date</label>
+                    <input type="date" class="field-input font-mono" id="bkDateInput" />
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="bkClassSel">Cabin Class</label>
+                    <select class="field-select" id="bkClassSel"></select>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="bkQuotaSel">Quota / Concession</label>
+                    <select class="field-select" id="bkQuotaSel">
+                      <option value="General">General Adult</option>
+                      <option value="Ladies">Ladies Priority (15% Off)</option>
+                      <option value="Senior">Senior Citizen (40% Off)</option>
+                      <option value="Student">Student Pass (25% Off)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style="padding:18px;border-radius:14px;background:var(--bg-subtle);border:1px solid var(--border-hairline);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;">
+                  <div>
+                    <div class="field-label">Selected Class Amenities</div>
+                    <div id="bkClassPerksText" style="font-size:0.88rem;margin-top:4px;color:var(--ink-muted);"></div>
+                  </div>
+                  <button type="button" class="btn btn-primary" id="toStep2Btn" data-magnetic>
+                    Open Coach Seat Map →
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 2: Custom Interactive SVG Coach & Seat Map -->
+            <div class="surface-card wizard-panel" id="bkStep2" style="padding:30px;display:none;">
+              <div class="flex-between" style="margin-bottom:14px;">
+                <div>
+                  <div class="eyebrow">Step 02 — Interactive Coach Blueprint</div>
+                  <h2 class="display-md" style="margin-top:4px;" id="coachMapTitle">Coach A1 Seat Selection</h2>
+                </div>
+                <span class="font-mono badge badge--gold" id="selectedSeatPill">0 SEATS SELECTED</span>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px;font-size:0.8rem;">
+                <span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:14px;height:14px;border-radius:4px;border:1.5px solid var(--accent-primary);background:var(--bg-elevated);display:inline-block;"></i> Available</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:14px;height:14px;border-radius:4px;background:var(--accent-primary);display:inline-block;"></i> Selected</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:14px;height:14px;border-radius:4px;background:var(--ink-faint);opacity:0.45;display:inline-block;"></i> Occupied</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:14px;height:14px;border-radius:4px;border:1.5px solid #D946EF;display:inline-block;"></i> Ladies Quota</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:14px;height:14px;border-radius:4px;border:1.5px solid var(--accent-secondary);display:inline-block;"></i> Senior Easy-Access</span>
+              </div>
+
+              <div class="coach-svg-wrap">
+                <svg id="coachSeatSvg" viewBox="0 0 700 280" style="min-width:600px;width:100%;height:auto;" aria-label="Interactive Coach Seat Map"></svg>
+              </div>
+
+              <div class="flex-between" style="margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border-hairline);">
+                <span class="font-mono text-muted" style="font-size:0.78rem;" id="seatHoverInfo">HOVER OR CLICK ANY SEAT TO INSPECT BERTH POSITION</span>
+                <span class="font-mono" style="font-size:0.76rem;color:var(--accent-primary);">MAX 6 SEATS / PNR</span>
+              </div>
+
+              <div class="flex-between" style="margin-top:20px;">
+                <button type="button" class="btn btn-outline" id="backToStep1Btn">← Change Route / Class</button>
+                <button type="button" class="btn btn-primary" id="toStep3Btn" data-magnetic>
+                  Passenger Details (<span id="step2Count">0</span>) →
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 3: Dynamic Passenger Cards -->
+            <div class="surface-card wizard-panel" id="bkStep3" style="padding:30px;display:none;">
+              <div class="eyebrow">Step 03</div>
+              <h2 class="display-md" style="margin:6px 0 18px;">Traveler Manifest &amp; Contact</h2>
+
+              <form id="passengerManifestForm" style="display:grid;gap:18px;">
+                <div id="passengerCardsList" style="display:grid;gap:14px;"></div>
+
+                <div style="padding:18px;border-radius:14px;border:1px solid var(--border-hairline);background:var(--bg-subtle);">
+                  <div class="field-label" style="margin-bottom:10px;">Digital Boarding Pass Delivery</div>
+                  <div class="grid-2" style="gap:14px;">
+                    <div class="field-group">
+                      <label class="field-label" for="bkEmail">Concierge Email</label>
+                      <input type="email" class="field-input" id="bkEmail" required value="traveler@railconnect.in" />
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="bkPhone">Mobile SMS / WhatsApp Alert</label>
+                      <input type="tel" class="field-input font-mono" id="bkPhone" required value="+91 98400 77812" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex-between">
+                  <button type="button" class="btn btn-outline" id="backToStep2Btn">← Adjust Seats</button>
+                  <button type="submit" class="btn btn-primary btn-lg" data-magnetic>
+                    Confirm &amp; Issue Boarding Pass ✓
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- STEP 4: Generated Printable/Downloadable Luxury Boarding Pass -->
+            <div class="wizard-panel" id="bkStep4" style="display:none;">
+              <div class="surface-card no-print" style="padding:22px 26px;margin-bottom:24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;border-color:var(--accent-secondary);">
+                <div>
+                  <span class="badge badge--success">Reservation Confirmed &amp; Synced</span>
+                  <h2 class="display-sm" style="margin-top:8px;">PNR <span class="font-mono text-accent" id="issuedPnrTitle">RC------</span> Ready to Board</h2>
+                  <p class="text-muted" style="font-size:0.86rem;">Saved permanently to your Reservations Wallet and Operations Dashboard.</p>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline btn-sm" id="printPassBtn">⎙ Print Pass</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="downloadPassBtn">↓ Download Ticket (.SVG)</button>
+                  <a href="reservations.html" class="btn btn-primary btn-sm">Open Wallet →</a>
+                </div>
+              </div>
+
+              <div id="issuedPassMount"></div>
+            </div>
+          </div>
+
+          <!-- Right Sticky Live Fare Ticker (Midnight Pullman Obsidian) -->
+          <aside class="surface-card obsidian-band booking-summary-aside no-print">
+            <div class="obsidian-glow-mesh"></div>
+            <div style="position:relative;z-index:2;">
+              <div class="flex-between">
+                <span class="eyebrow eyebrow--gold">Live Fare Ticker</span>
+                <span class="badge badge--railway" id="sumModeBadge">EXPRESS</span>
+              </div>
+
+              <div style="margin-top:16px;padding-bottom:16px;border-bottom:1px solid rgba(229,185,118,0.2);">
+                <div class="font-mono text-muted" style="font-size:0.75rem;" id="sumRouteNum">RC-12007</div>
+                <h3 class="display-sm" style="margin-top:4px;" id="sumRouteName">Coromandel Grand Shatabdi</h3>
+                <div class="font-mono" style="font-size:0.88rem;margin-top:8px;color:var(--accent-gold);" id="sumRouteLeg">MAS (06:00) → SBC (10:45)</div>
+                <div class="font-mono text-muted" style="font-size:0.76rem;margin-top:3px;" id="sumDateClass">Date • Class</div>
+              </div>
+
+              <div style="display:grid;gap:10px;padding-block:16px;border-bottom:1px solid rgba(229,185,118,0.2);font-size:0.9rem;">
+                <div class="flex-between">
+                  <span class="text-muted">Seats Chosen</span>
+                  <span class="font-mono" id="sumSeatsList" style="font-weight:600;color:var(--accent-primary);">None (Select 1+)</span>
+                </div>
+                <div class="flex-between">
+                  <span class="text-muted">Base Tariff × Pax</span>
+                  <span class="font-mono" id="sumSubtotal">₹0</span>
+                </div>
+                <div class="flex-between">
+                  <span class="text-muted">Concession Savings</span>
+                  <span class="font-mono" style="color:#34D399;" id="sumConcession">0%</span>
+                </div>
+                <div class="flex-between">
+                  <span class="text-muted">GST &amp; Skywalk Valet</span>
+                  <span class="font-mono" id="sumTaxes">₹0</span>
+                </div>
+              </div>
+
+              <div style="margin-top:16px;">
+                <div class="field-label">Total Payable</div>
+                <div class="kpi-number" id="sumGrandTotal" style="margin-top:4px;color:var(--accent-gold);">₹0</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW SECTION A: CURATED PANTRY & VALET ADD-ON ATELIER -->
+    <section class="section-pad-sm" style="border-top:1px solid var(--border-hairline);">
+      <div class="container">
+        <div class="flex-between" style="margin-bottom:24px;">
+          <div>
+            <div class="eyebrow">Tailored Comforts</div>
+            <h2 class="display-md" data-split="scroll" style="margin-top:6px;">Curated Pantry &amp; Skywalk Valet Add-Ons</h2>
+          </div>
+          <span class="badge badge--gold" id="addonsTotalBadge">ADD-ONS SELECTED: ₹0</span>
+        </div>
+
+        <div class="bento-mosaic" id="bookingAddonsGrid"></div>
+      </div>
+    </section>
+
+    <!-- NEW SECTION B: PULLMAN ASSURANCE & TRUST ARCHITECTURE -->
+    <section class="section-pad-sm obsidian-band">
+      <div class="obsidian-glow-mesh"></div>
+      <div class="container" style="position:relative;z-index:2;">
+        <div class="flex-between" style="margin-bottom:28px;">
+          <div>
+            <div class="eyebrow eyebrow--gold">Guaranteed Standard</div>
+            <h2 class="display-md" data-split="scroll" style="margin-top:6px;">Traveler Assurance Architecture</h2>
+          </div>
+          <a href="contact.html" class="btn btn-outline btn-sm">24/7 Concierge Desk →</a>
+        </div>
+
+        <div class="staircase-grid">
+          <div class="surface-card staircase-card" style="padding:26px;" data-tilt-card>
+            <span class="badge badge--gold">01 • INSTANT REFUND</span>
+            <h3 class="display-sm" style="margin-top:12px;">85–90% Automatic Refund</h3>
+            <p class="text-muted" style="font-size:0.88rem;margin-top:8px;">Cancel upcoming express or metro passes anytime inside My Reservations with instant refund telemetry.</p>
+          </div>
+          <div class="surface-card staircase-card" style="padding:26px;" data-tilt-card>
+            <span class="badge badge--metro">02 • QR TURNSTILES</span>
+            <h3 class="display-sm" style="margin-top:12px;">Zero-Queue Smart Entry</h3>
+            <p class="text-muted" style="font-size:0.88rem;margin-top:8px;">Every generated SVG &amp; PNR boarding pass unlocks contactless Airport and Tech Corridor metro barriers.</p>
+          </div>
+          <div class="surface-card staircase-card" style="padding:26px;" data-tilt-card>
+            <span class="badge badge--railway">03 • ACOUSTIC SALONS</span>
+            <h3 class="display-sm" style="margin-top:12px;">42 dB Whisper Coaches</h3>
+            <p class="text-muted" style="font-size:0.88rem;margin-top:8px;">Double-glazed observation bays and ergonomic suspensions ensure uninterrupted rest across every mile.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="rc-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/split-type@0.3.4/umd/index.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const Data = window.RailConnectData;
+      const App = window.RailConnectApp;
+      const db = Data.getDB();
+      const params = new URLSearchParams(window.location.search);
+
+      const routeSel = document.getElementById('bkRouteSel');
+      const dateInput = document.getElementById('bkDateInput');
+      const classSel = document.getElementById('bkClassSel');
+      const quotaSel = document.getElementById('bkQuotaSel');
+
+      const defaultDate = new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 10);
+      dateInput.value = params.get('date') || defaultDate;
+
+      routeSel.innerHTML = db.routes
+        .map((r) => `<option value="${r.id}">${r.number} — ${r.name} (${r.from} → ${r.to} • ${r.dep})</option>`)
+        .join('');
+
+      if (params.get('route') && db.routes.some((r) => r.id === params.get('route'))) {
+        routeSel.value = params.get('route');
+      }
+
+      let selectedSeats = [];
+      let selectedAddons = new Set();
+      let currentStep = 1;
+      let issuedRecord = null;
+
+      const addonsCatalog = [
+        { id: 'kaapi', span: 'bento-span-6', badge: 'Artisanal Morning', title: 'Madras Brass Filter Kaapi & Mini Tiffin', desc: 'Delivered warm to your berth upon departure.', price: 180 },
+        { id: 'oolong', span: 'bento-span-6', badge: 'Pullman Tea Service', title: 'Nilgiri First-Flush Oolong & Cardamom Scones', desc: 'Steeped table-side on afternoon & evening runs.', price: 240 },
+        { id: 'bento', span: 'bento-span-7', badge: 'Chef Tasting Box', title: 'Chettinad Spiced Millet Heritage Bento', desc: 'Complete seasonal dinner box in ceramic-insulated tray.', price: 360 },
+        { id: 'porter', span: 'bento-span-5', badge: 'Skywalk Concierge', title: 'Zero-Wait Skywalk Porter & Buggy Valet', desc: 'Dedicated escort from P1–P12 straight into Metro Level B2.', price: 150 }
+      ];
+
+      function getAddonsTotal() {
+        return addonsCatalog.reduce((sum, a) => (selectedAddons.has(a.id) ? sum + a.price : sum), 0);
+      }
+
+      function renderAddons() {
+        const grid = document.getElementById('bookingAddonsGrid');
+        const tot = getAddonsTotal();
+        document.getElementById('addonsTotalBadge').textContent = `ADD-ONS SELECTED: ${Data.formatCurrency(tot)}`;
+        grid.innerHTML = addonsCatalog
+          .map((a) => {
+            const active = selectedAddons.has(a.id);
+            return `
+              <div class="surface-card ${a.span}" style="padding:24px;border-color:${active ? 'var(--accent-primary)' : 'var(--border-hairline)'};display:flex;flex-direction:column;justify-content:space-between;gap:14px;" data-tilt-card>
+                <div>
+                  <div class="flex-between">
+                    <span class="badge ${active ? 'badge--success' : 'badge--neutral'}">${a.badge}</span>
+                    <span class="font-mono" style="font-weight:700;color:var(--accent-primary);">+${Data.formatCurrency(a.price)}</span>
+                  </div>
+                  <h3 class="display-sm" style="margin-top:10px;">${a.title}</h3>
+                  <p class="text-muted" style="font-size:0.86rem;margin-top:6px;">${a.desc}</p>
+                </div>
+                <button type="button" class="btn ${active ? 'btn-secondary' : 'btn-outline'} btn-sm js-toggle-addon" data-id="${a.id}" style="align-self:flex-start;">
+                  ${active ? '✓ Added to Reservation' : '+ Add to Pass'}
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+        App.initTiltCards(grid);
+        grid.querySelectorAll('.js-toggle-addon').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            if (selectedAddons.has(id)) selectedAddons.delete(id);
+            else selectedAddons.add(id);
+            renderAddons();
+            updatePerksAndSummary();
+          });
+        });
+      }
+
+      function syncClassesForRoute() {
+        const route = Data.getRoute(routeSel.value);
+        const validClasses = route.classes;
+        const freshRules = Data.getDB().fareRules.classes;
+        const prevClass = params.get('class') || classSel.value;
+
+        classSel.innerHTML = validClasses
+          .map((code) => {
+            const c = freshRules[code] || { code, label: code };
+            return `<option value="${code}">${c.label}</option>`;
+          })
+          .join('');
+
+        if (validClasses.includes(prevClass)) {
+          classSel.value = prevClass;
+        }
+        updatePerksAndSummary();
+      }
+
+      function updatePerksAndSummary() {
+        const route = Data.getRoute(routeSel.value);
+        const clsCode = classSel.value;
+        const quota = quotaSel.value;
+        const freshRules = Data.getDB().fareRules;
+        const clsObj = freshRules.classes[clsCode] || { perks: ['Standard Express Cabin'], coachPrefix: 'A1' };
+
+        document.getElementById('bkClassPerksText').textContent = clsObj.perks.join(' • ');
+        document.getElementById('coachMapTitle').textContent = `Coach ${clsObj.coachPrefix} (${clsCode}) Interactive Seat Map`;
+
+        const paxCount = Math.max(1, selectedSeats.length);
+        const calc = Data.calculateFare(route.distanceKm, clsCode, paxCount, quota);
+        const addonsFee = getAddonsTotal();
+        const combinedTotal = calc.total + addonsFee;
+
+        document.getElementById('sumModeBadge').textContent = route.mode === 'metro' ? 'RAPID METRO' : 'GRAND EXPRESS';
+        document.getElementById('sumModeBadge').className = `badge ${route.mode === 'metro' ? 'badge--metro' : 'badge--railway'}`;
+        document.getElementById('sumRouteNum').textContent = `${route.number} • ${route.distanceKm} km`;
+        document.getElementById('sumRouteName').textContent = route.name;
+        document.getElementById('sumRouteLeg').textContent = `${route.from} (${route.dep}) → ${route.to} (${route.arr})`;
+        document.getElementById('sumDateClass').textContent = `${dateInput.value} • ${clsCode} • ${quota}`;
+
+        document.getElementById('sumSeatsList').textContent = selectedSeats.length ? selectedSeats.join(', ') : 'Pick seats (est. 1 pax)';
+        App.animateValue(document.getElementById('sumSubtotal'), calc.subtotal, '₹');
+        document.getElementById('sumConcession').textContent = Math.round(calc.discountRate * 100) + '%';
+        App.animateValue(document.getElementById('sumTaxes'), calc.gst + calc.serviceFee + addonsFee, '₹');
+        App.animateValue(document.getElementById('sumGrandTotal'), combinedTotal, '₹');
+
+        document.getElementById('selectedSeatPill').textContent = `${selectedSeats.length} SEAT${selectedSeats.length === 1 ? '' : 'S'} SELECTED`;
+        document.getElementById('step2Count').textContent = String(selectedSeats.length);
+      }
+
+      function renderCoachSVG() {
+        const route = Data.getRoute(routeSel.value);
+        const occupied = new Set(Data.getOccupiedSeatsForRoute(route.id, dateInput.value));
+        const svg = document.getElementById('coachSeatSvg');
+        const hoverInfo = document.getElementById('seatHoverInfo');
+
+        selectedSeats = selectedSeats.filter((s) => !occupied.has(s));
+
+        const ladiesQuota = new Set(['S-04', 'S-08', 'S-12']);
+        const seniorQuota = new Set(['S-01', 'S-02', 'S-13']);
+
+        let inner = `
+          <rect x="26" y="20" width="648" height="240" rx="34" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="2"/>
+          <path d="M 26 70 L 8 92 L 8 188 L 26 210" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <path d="M 674 70 L 692 92 L 692 188 L 674 210" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <line x1="65" y1="140" x2="635" y2="140" stroke="var(--border-hairline)" stroke-width="1.5" stroke-dasharray="8 6"/>
+          <text x="350" y="144" text-anchor="middle" fill="var(--ink-faint)" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="4">CENTER WALKWAY AISLE</text>
+          <text x="48" y="144" text-anchor="middle" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="9" transform="rotate(-90 48 144)">LOUNGE ENTRY</text>
+          <text x="652" y="144" text-anchor="middle" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="9" transform="rotate(90 652 144)">PANTRY / EXIT</text>
+        `;
+
+        for (let col = 0; col < 6; col++) {
+          const x = 84 + col * 92;
+          inner += `<line x1="${x}" y1="22" x2="${x + 68}" y2="22" stroke="var(--accent-gold)" stroke-width="3" opacity="0.5"/>`;
+          inner += `<line x1="${x}" y1="258" x2="${x + 68}" y2="258" stroke="var(--accent-gold)" stroke-width="3" opacity="0.5"/>`;
+
+          const rowYs = [38, 84, 160, 206];
+          rowYs.forEach((y, rIdx) => {
+            const seatNum = col * 4 + rIdx + 1;
+            const seatId = 'S-' + String(seatNum).padStart(2, '0');
+            const isOcc = occupied.has(seatId);
+            const isSel = selectedSeats.includes(seatId);
+            const isLadies = ladiesQuota.has(seatId);
+            const isSenior = seniorQuota.has(seatId);
+            const berthType = (rIdx === 0 || rIdx === 3) ? 'Panoramic Window' : 'Aisle Lounge';
+
+            const strokeColor = isSel
+              ? 'var(--accent-gold)'
+              : isLadies
+              ? '#D946EF'
+              : isSenior
+              ? 'var(--accent-secondary)'
+              : 'var(--border-strong)';
+
+            const fillColor = isSel
+              ? 'var(--accent-primary)'
+              : isOcc
+              ? 'var(--ink-faint)'
+              : 'var(--bg-primary)';
+
+            const textColor = isSel ? '#FFFFFF' : 'var(--ink-primary)';
+            const tag = isLadies ? 'L' : isSenior ? 'SR' : '';
+
+            inner += `
+              <g class="seat-node ${isOcc ? 'is-occupied' : ''} ${isSel ? 'is-selected' : ''}" data-seat="${seatId}" data-berth="${berthType}" data-quota="${isLadies ? 'Ladies Priority' : isSenior ? 'Senior Easy-Access' : 'Standard'}">
+                <rect x="${x}" y="${y}" width="68" height="36" rx="9" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${isSel ? 2.4 : 1.5}"/>
+                <text x="${x + 34}" y="${y + 22}" text-anchor="middle" fill="${textColor}" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600">${seatId}</text>
+                ${
+                  tag && !isOcc
+                    ? `<circle cx="${x + 58}" cy="${y + 8}" r="7" fill="${isLadies ? '#D946EF' : 'var(--accent-secondary)'}"/><text x="${x + 58}" y="${y + 11}" text-anchor="middle" fill="#fff" font-family="JetBrains Mono, monospace" font-size="7" font-weight="700">${tag}</text>`
+                    : ''
+                }
+              </g>
+            `;
+          });
+        }
+
+        svg.innerHTML = inner;
+
+        svg.querySelectorAll('.seat-node').forEach((node) => {
+          node.addEventListener('mouseenter', () => {
+            const occ = node.classList.contains('is-occupied');
+            hoverInfo.textContent = `${node.dataset.seat} • ${node.dataset.berth} • ${occ ? 'BOOKED / UNAVAILABLE' : node.dataset.quota.toUpperCase()}`;
+          });
+        });
+
+        svg.querySelectorAll('.seat-node:not(.is-occupied)').forEach((node) => {
+          node.addEventListener('click', () => {
+            const id = node.dataset.seat;
+            if (selectedSeats.includes(id)) {
+              selectedSeats = selectedSeats.filter((s) => s !== id);
+            } else {
+              if (selectedSeats.length >= 6) {
+                App.showToast('Maximum 6 seats per reservation PNR.', '!');
+                return;
+              }
+              selectedSeats.push(id);
+            }
+            renderCoachSVG();
+            if (window.gsap) {
+              const targetNode = svg.querySelector(`.seat-node[data-seat="${id}"]`);
+              if (targetNode) {
+                gsap.fromTo(
+                  targetNode,
+                  { scale: 0.8 },
+                  { scale: 1, duration: 0.5, ease: 'elastic.out(1.25, 0.45)' }
+                );
+              }
+            }
+            updatePerksAndSummary();
+          });
+        });
+      }
+
+      function renderPassengerCards() {
+        const list = document.getElementById('passengerCardsList');
+        const defaultQuota = quotaSel.value;
+        const sampleNames = ['Aarav Menon', 'Kavya Ramanathan', 'Rohan Deshmukh', 'Nandini Iyer', 'Siddharth Nair', 'Priya Krishnan'];
+
+        list.innerHTML = selectedSeats
+          .map(
+            (seatId, idx) => `
+            <div style="padding:18px;border-radius:14px;border:1px solid var(--border-hairline);background:var(--bg-primary);">
+              <div class="flex-between" style="margin-bottom:12px;">
+                <span class="badge badge--railway">Seat ${seatId}</span>
+                <span class="font-mono text-muted" style="font-size:0.75rem;">Passenger 0${idx + 1}</span>
+              </div>
+              <div class="grid-3" style="gap:12px;">
+                <div class="field-group">
+                  <label class="field-label">Full Name</label>
+                  <input type="text" class="field-input js-pax-name" required value="${idx === 0 ? sampleNames[0] : ''}" placeholder="${sampleNames[idx % sampleNames.length]}" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Age</label>
+                  <input type="number" class="field-input font-mono js-pax-age" min="2" max="105" required value="${defaultQuota === 'Senior' ? 64 : 29 + idx * 3}" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Gender</label>
+                  <select class="field-select js-pax-gender">
+                    <option value="M" ${idx % 2 === 0 ? 'selected' : ''}>Male</option>
+                    <option value="F" ${idx % 2 === 1 ? 'selected' : ''}>Female</option>
+                    <option value="X">Other</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      function goToStep(step) {
+        currentStep = step;
+        [1, 2, 3, 4].forEach((n) => {
+          const panel = document.getElementById('bkStep' + n);
+          panel.style.display = n === step ? 'block' : 'none';
+          const pill = document.querySelector(`.wizard-step-pill[data-step="${n}"]`);
+          pill.classList.toggle('is-active', n === step);
+          pill.classList.toggle('is-done', n < step);
+        });
+        document.getElementById('bkTopBadge').textContent = `STEP ${step} OF 4`;
+        if (window.gsap) {
+          gsap.from(`#bkStep${step}`, { y: 18, opacity: 0, duration: 0.45, ease: 'power3.out', clearProps: 'transform,opacity' });
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      routeSel.addEventListener('change', () => {
+        selectedSeats = [];
+        syncClassesForRoute();
+      });
+      [classSel, quotaSel, dateInput].forEach((el) => el.addEventListener('change', updatePerksAndSummary));
+
+      document.getElementById('toStep2Btn').addEventListener('click', () => {
+        renderCoachSVG();
+        goToStep(2);
+      });
+      document.getElementById('backToStep1Btn').addEventListener('click', () => goToStep(1));
+
+      document.getElementById('toStep3Btn').addEventListener('click', () => {
+        if (selectedSeats.length === 0) {
+          App.showToast('Tap at least one available seat on the coach blueprint.', '✦');
+          return;
+        }
+        renderPassengerCards();
+        goToStep(3);
+      });
+      document.getElementById('backToStep2Btn').addEventListener('click', () => goToStep(2));
+
+      document.getElementById('passengerManifestForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const route = Data.getRoute(routeSel.value);
+        const clsCode = classSel.value;
+        const quota = quotaSel.value;
+        const calc = Data.calculateFare(route.distanceKm, clsCode, selectedSeats.length, quota);
+        const finalTotal = calc.total + getAddonsTotal();
+
+        const names = Array.from(document.querySelectorAll('.js-pax-name'));
+        const ages = Array.from(document.querySelectorAll('.js-pax-age'));
+        const genders = Array.from(document.querySelectorAll('.js-pax-gender'));
+
+        const passengers = selectedSeats.map((_, i) => ({
+          name: names[i].value.trim() || `Traveler ${i + 1}`,
+          age: Number(ages[i].value) || 30,
+          gender: genders[i].value || 'M',
+          quota
+        }));
+
+        issuedRecord = Data.createReservation({
+          routeId: route.id,
+          date: dateInput.value,
+          classCode: clsCode,
+          seats: selectedSeats.slice(),
+          quota,
+          passengers,
+          contactEmail: document.getElementById('bkEmail').value,
+          contactPhone: document.getElementById('bkPhone').value,
+          totalFare: finalTotal
+        });
+
+        App.updateNavReservationBadge();
+        document.getElementById('issuedPnrTitle').textContent = issuedRecord.pnr;
+        const passMount = document.getElementById('issuedPassMount');
+        passMount.innerHTML = App.createBoardingPassHTML(issuedRecord, { interactive: true });
+        App.bindBoardingPassInteractions(passMount);
+        goToStep(4);
+        App.showToast(`PNR ${issuedRecord.pnr} confirmed & stored in wallet!`, '✓');
+      });
+
+      document.getElementById('printPassBtn').addEventListener('click', () => window.print());
+
+      document.getElementById('downloadPassBtn').addEventListener('click', () => {
+        if (!issuedRecord) return;
+        const svgContent = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="320" viewBox="0 0 760 320">
+  <rect width="760" height="320" rx="22" fill="#151311" stroke="#E5B976" stroke-width="3"/>
+  <rect x="28" y="28" width="704" height="264" rx="14" fill="none" stroke="#D9825B" stroke-width="1.5" opacity="0.45"/>
+  <text x="54" y="72" font-family="Georgia, serif" font-size="28" fill="#F5F1EB">RailConnect — Grand Express &amp; Metro Boarding Pass</text>
+  <text x="54" y="106" font-family="monospace" font-size="16" fill="#E5B976">PNR: ${issuedRecord.pnr}  •  ${issuedRecord.routeNumber} ${issuedRecord.routeName}</text>
+  <text x="54" y="156" font-family="monospace" font-size="34" font-weight="bold" fill="#FFFFFF">${issuedRecord.from} (${issuedRecord.dep})  →  ${issuedRecord.to} (${issuedRecord.arr})</text>
+  <text x="54" y="205" font-family="sans-serif" font-size="17" fill="#A9A196">Passenger: ${issuedRecord.passengers.map((p) => p.name).join(', ')}</text>
+  <text x="54" y="236" font-family="monospace" font-size="16" fill="#34D399">Date: ${issuedRecord.date}  •  Class: ${issuedRecord.classCode}  •  Coach ${issuedRecord.coach}  •  Seats: ${issuedRecord.seats.join(', ')}</text>
+  <text x="54" y="268" font-family="monospace" font-size="16" fill="#F5F1EB">Total Paid: ${Data.formatCurrency(issuedRecord.totalFare)}  •  Status: ${issuedRecord.status.toUpperCase()}</text>
+</svg>`;
+        const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `RailConnect-Pass-${issuedRecord.pnr}.svg`;
+        a.click();
+        URL.revokeObjectURL(url);
+        App.showToast(`Downloaded RailConnect-Pass-${issuedRecord.pnr}.svg`, '↓');
+      });
+
+      renderAddons();
+      syncClassesForRoute();
+    })();
+  </script>
+</body>
+</html>
+

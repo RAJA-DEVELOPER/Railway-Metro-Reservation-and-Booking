@@ -1,0 +1,132 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Track Diverted — RailConnect</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('railconnect_theme') || 'light');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png" />
+</head>
+<body>
+  <div id="rc-header"></div>
+
+  <main style="padding-top:calc(var(--nav-height) + 28px);padding-bottom:64px;">
+    <div class="container">
+      <div class="surface-card obsidian-band" style="padding:clamp(30px,5vw,56px);text-align:center;max-width:1020px;margin-inline:auto;">
+        <div class="obsidian-glow-mesh"></div>
+        <div style="position:relative;z-index:2;">
+          <div class="eyebrow eyebrow--gold" style="justify-content:center;">Signal Sector 404</div>
+          <h1 class="display-xl" data-split="hero" style="margin-top:10px;">
+            404 — Track <span class="font-serif-italic" style="color:var(--accent-gold);">Diverted</span>
+          </h1>
+          <p class="lead-copy" style="margin:14px auto 30px;color:var(--obsidian-muted);">
+            Your carriage wandered onto an unmapped heritage siding. Pull the mechanical track switch lever below to route back onto the Grand Terminal Mainline.
+          </p>
+
+          <!-- Interactive Animated Railway Track Switch SVG -->
+          <div style="padding:22px;border-radius:18px;background:rgba(12,11,9,0.88);border:1px solid rgba(229,185,118,0.28);margin-bottom:28px;">
+            <div class="flex-between" style="margin-bottom:12px;">
+              <span class="font-mono" style="font-size:0.78rem;color:var(--accent-gold);" id="switchStatusText">TRACK POINT: DIVERTED TO SIDING 404</span>
+              <button type="button" class="btn btn-outline btn-sm" id="toggleTrackBtn">Toggle Switch Lever ⇄</button>
+            </div>
+
+            <svg class="track-switch-svg is-diverted" id="trackSwitchSvg" viewBox="0 0 820 260" style="width:100%;height:auto;cursor:pointer;">
+              <g stroke="rgba(229,185,118,0.25)" stroke-width="4">
+                <line x1="70" y1="158" x2="70" y2="182"/><line x1="120" y1="158" x2="120" y2="182"/>
+                <line x1="170" y1="158" x2="170" y2="182"/><line x1="220" y1="158" x2="220" y2="182"/>
+                <line x1="470" y1="78" x2="470" y2="102"/><line x1="530" y1="78" x2="530" y2="102"/>
+                <line x1="590" y1="78" x2="590" y2="102"/><line x1="650" y1="78" x2="650" y2="102"/>
+              </g>
+
+              <path class="draw-path" data-draw-immediate="true" d="M 40 170 L 280 170 C 370 170, 410 90, 500 90 L 770 90" fill="none" stroke="#34D399" stroke-width="5" stroke-linecap="round"/>
+              <path class="draw-path" data-draw-immediate="true" d="M 280 170 C 380 170, 430 225, 540 225 L 740 225" fill="none" stroke="var(--accent-primary)" stroke-width="4" stroke-dasharray="10 6" stroke-linecap="round"/>
+
+              <text x="765" y="70" text-anchor="end" fill="#34D399" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">GRAND TERMINAL (INDEX.HTML)</text>
+              <text x="740" y="210" text-anchor="end" fill="var(--accent-primary)" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600">SIDING 404 (DEAD END)</text>
+
+              <circle cx="410" cy="170" r="14" fill="#181614" stroke="rgba(229,185,118,0.5)" stroke-width="2"/>
+              <g class="track-lever-group">
+                <line x1="410" y1="170" x2="410" y2="105" stroke="#E5B976" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="410" cy="102" r="11" fill="var(--accent-primary)" id="leverKnob"/>
+              </g>
+
+              <g class="track-train-dot" id="trainBeacon" transform="translate(650, 225)">
+                <rect x="-26" y="-12" width="52" height="24" rx="10" fill="var(--accent-primary)" stroke="#fff" stroke-width="1.5"/>
+                <circle cx="15" cy="0" r="4" fill="#FFFFFF"/>
+              </g>
+            </svg>
+          </div>
+
+          <form id="errStationSearch" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:24px;">
+            <select class="field-select" id="errStationSel" style="width:auto;min-width:260px;background:rgba(15,13,11,0.88);color:#F5F1EB;border-color:rgba(229,185,118,0.3);"></select>
+            <button type="submit" class="btn btn-outline">Search Departures →</button>
+          </form>
+
+          <a href="index.html" class="btn btn-primary btn-lg" data-magnetic>
+            Return to Grand Terminal →
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="rc-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/split-type@0.3.4/umd/index.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const Data = window.RailConnectData;
+      const App = window.RailConnectApp;
+      const db = Data.getDB();
+
+      const sel = document.getElementById('errStationSel');
+      sel.innerHTML = db.stations.map((s) => `<option value="${s.code}">${s.code} — ${s.name}</option>`).join('');
+
+      document.getElementById('errStationSearch').addEventListener('submit', (e) => {
+        e.preventDefault();
+        App.navigateWithShutter('search.html?from=' + encodeURIComponent(sel.value));
+      });
+
+      const svg = document.getElementById('trackSwitchSvg');
+      const beacon = document.getElementById('trainBeacon');
+      const knob = document.getElementById('leverKnob');
+      const statusText = document.getElementById('switchStatusText');
+      let diverted = true;
+
+      function toggleSwitch() {
+        diverted = !diverted;
+        svg.classList.toggle('is-diverted', diverted);
+        if (diverted) {
+          beacon.setAttribute('transform', 'translate(650, 225)');
+          knob.setAttribute('fill', 'var(--accent-primary)');
+          statusText.textContent = 'TRACK POINT: DIVERTED TO SIDING 404';
+          statusText.style.color = 'var(--accent-gold)';
+        } else {
+          beacon.setAttribute('transform', 'translate(680, 90)');
+          knob.setAttribute('fill', '#34D399');
+          statusText.textContent = 'TRACK POINT: LOCKED TO GRAND TERMINAL MAINLINE ✓';
+          statusText.style.color = '#34D399';
+          App.showToast('Mainline signal green — ready to board index.html!', '✓');
+        }
+      }
+
+      svg.addEventListener('click', toggleSwitch);
+      document.getElementById('toggleTrackBtn').addEventListener('click', toggleSwitch);
+    })();
+  </script>
+</body>
+</html>
+

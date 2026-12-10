@@ -1,0 +1,243 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concierge &amp; Assistance — RailConnect</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('railconnect_theme') || 'light');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png" />
+</head>
+<body>
+  <div id="rc-header"></div>
+
+  <main>
+    <section class="page-hero page-hero--editorial">
+      <div class="page-hero-backdrop">
+        <img src="assets/images/corridor-lounge.jpg" data-parallax="12" alt="RailConnect Pullman Lounge Concierge" />
+        <div class="page-hero-scrim"></div>
+      </div>
+
+      <div class="container">
+        <div class="page-hero-grid">
+          <div>
+            <div class="eyebrow eyebrow--gold">24/7 Guest Relations</div>
+            <h1 class="display-xl" data-split="hero" style="margin-top:8px;">
+              Concierge &amp; <span class="font-serif-italic" style="color:var(--accent-gold);">Assistance</span>
+            </h1>
+          </div>
+          <div class="page-hero-meta">
+            <span class="hud-corner-coords">MGR CENTRAL SALON DESK // 24/7 LIVE</span>
+            <span class="badge badge--success">● Average Response: Under 4 Mins</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div data-marquee-mount></div>
+
+    <!-- 24/7 Helpline Cards -->
+    <section class="section-pad-sm">
+      <div class="container">
+        <div class="grid-3">
+          <div class="surface-card reveal-up" style="padding:26px;" data-tilt-card>
+            <span class="badge badge--railway">Mainline Security</span>
+            <h2 class="display-sm" style="margin-top:12px;">Railway Emergency</h2>
+            <div class="kpi-number text-accent" style="margin-top:8px;font-size:2.3rem;">139</div>
+            <p class="text-muted" style="font-size:0.86rem;margin-top:8px;">24/7 onboard medical dispatch, lost luggage recovery &amp; PNR priority.</p>
+            <button type="button" class="btn btn-outline btn-sm js-copy-helpline" data-num="139" style="margin-top:14px;">Copy Helpline</button>
+          </div>
+
+          <div class="surface-card reveal-up" style="padding:26px;" data-tilt-card>
+            <span class="badge badge--metro">Urban Skywalk</span>
+            <h2 class="display-sm" style="margin-top:12px;">Metro Rapid Desk</h2>
+            <div class="kpi-number text-metro" style="margin-top:8px;font-size:2.3rem;">155370</div>
+            <p class="text-muted" style="font-size:0.86rem;margin-top:8px;">Turnstile QR assistance, Airport skybridge buggies &amp; smart card support.</p>
+            <button type="button" class="btn btn-outline btn-sm js-copy-helpline" data-num="155370" style="margin-top:14px;">Copy Helpline</button>
+          </div>
+
+          <div class="surface-card obsidian-band reveal-up" style="padding:26px;" data-tilt-card>
+            <span class="badge badge--gold">Pullman Salons</span>
+            <h2 class="display-sm" style="margin-top:12px;">Private Lounge Valet</h2>
+            <div class="font-mono" style="margin-top:10px;font-size:1.38rem;font-weight:700;color:var(--accent-gold);">+91 44 2530 1100</div>
+            <p class="text-muted" style="font-size:0.86rem;margin-top:8px;">Wheelchair transfer, dietary requests &amp; private coupe reservations.</p>
+            <button type="button" class="btn btn-outline btn-sm js-copy-helpline" data-num="+91 44 2530 1100" style="margin-top:14px;">Copy Number</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Concierge Form + FAQ Accordion -->
+    <section class="section-pad-sm">
+      <div class="container">
+        <div class="grid-2" style="align-items:start;gap:30px;">
+          <div class="surface-card" style="padding:30px;">
+            <div class="eyebrow">Direct Dispatch</div>
+            <h2 class="display-md" style="margin:6px 0 18px;">Message Our Concierge</h2>
+
+            <form id="conciergeForm" style="display:grid;gap:14px;">
+              <div class="grid-2" style="gap:12px;">
+                <div class="field-group">
+                  <label class="field-label" for="ccName">Full Name</label>
+                  <input type="text" class="field-input" id="ccName" required placeholder="Karthik Narayanan" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="ccPnr">PNR Reference (Optional)</label>
+                  <input type="text" class="field-input font-mono" id="ccPnr" placeholder="RC894210" />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="ccEmail">Email Address</label>
+                <input type="email" class="field-input" id="ccEmail" required placeholder="guest@railconnect.in" />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="ccTopic">Assistance Category</label>
+                <select class="field-select" id="ccTopic">
+                  <option>Skywalk Transfer &amp; Buggy Valet</option>
+                  <option>Seat Upgrade / Pullman Lounge Access</option>
+                  <option>Refund &amp; Cancellation Inquiry</option>
+                  <option>Lost &amp; Found Recovery</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="ccMessage">Message</label>
+                <textarea class="field-textarea" id="ccMessage" rows="4" required placeholder="Share your train/metro details or lounge request..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary" data-magnetic>Send to Concierge Desk →</button>
+            </form>
+
+            <div id="conciergeSavedList" style="margin-top:18px;"></div>
+          </div>
+
+          <div>
+            <div style="margin-bottom:18px;">
+              <div class="eyebrow">Essential Answers</div>
+              <h2 class="display-md" style="margin-top:6px;">Frequently Asked Questions</h2>
+            </div>
+
+            <div id="faqAccordion" style="display:grid;gap:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="rc-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/split-type@0.3.4/umd/index.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const Data = window.RailConnectData;
+      const App = window.RailConnectApp;
+
+      document.querySelectorAll('.js-copy-helpline').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const num = btn.dataset.num;
+          if (navigator.clipboard) navigator.clipboard.writeText(num).catch(() => {});
+          App.showToast(`Copied helpline ${num} to clipboard`, '☏');
+        });
+      });
+
+      const faqs = [
+        {
+          q: 'How do Rail-to-Metro Skywalk transfers work at MGR Chennai Central?',
+          a: 'Once your Grand Express arrives on Platforms P1–P12, follow the burnished copper floor markers toward the central glass atrium escalators. You descend directly to Metro Level B2 in under two minutes with zero street crossing.'
+        },
+        {
+          q: 'What does tearing the perforated boarding pass stub do?',
+          a: 'Sliding the brass check-in handle or clicking "Tear Stub" marks your PNR as priority-boarded in our local concourse registry and activates fast-track QR turnstile entry at Airport & Tech Corridor Metro gates.'
+        },
+        {
+          q: 'How are Senior Citizen and Ladies concessions calculated?',
+          a: 'Concessions apply automatically across the base per-kilometer tariff before GST: 40% off for Senior Citizens, 25% off for Student Passes, and 15% off for Ladies Priority bookings.'
+        },
+        {
+          q: 'What is the instant refund policy inside My Reservations?',
+          a: 'Express railway passes cancelled prior to departure receive an instant 85% fare refund, while Rapid Metro tokens receive 90%. Cancelled seats immediately return to the live coach seat map.'
+        }
+      ];
+
+      const faqEl = document.getElementById('faqAccordion');
+      faqEl.innerHTML = faqs
+        .map(
+          (f, i) => `
+          <div class="faq-item ${i === 0 ? 'is-open' : ''}">
+            <button type="button" class="faq-trigger">
+              <span>${f.q}</span>
+              <span class="font-mono js-faq-icon">${i === 0 ? '−' : '+'}</span>
+            </button>
+            <div class="faq-body">
+              <div class="faq-body-inner">${f.a}</div>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      faqEl.querySelectorAll('.faq-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.faq-item');
+          const open = item.classList.toggle('is-open');
+          btn.querySelector('.js-faq-icon').textContent = open ? '−' : '+';
+        });
+      });
+
+      function renderTickets() {
+        const tickets = Data.getDB().conciergeTickets || [];
+        const wrap = document.getElementById('conciergeSavedList');
+        if (!tickets.length) {
+          wrap.innerHTML = '';
+          return;
+        }
+        wrap.innerHTML = `
+          <div class="field-label" style="margin-bottom:8px;">Recent Concierge Dispatches</div>
+          <div style="display:grid;gap:8px;">
+            ${tickets.slice(0, 3).map((t) => `
+              <div style="padding:10px 14px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border-hairline);display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                  <span class="font-mono" style="font-size:0.78rem;color:var(--accent-primary);font-weight:600;">${t.id}</span>
+                  <span style="font-size:0.84rem;margin-left:8px;">${t.topic}</span>
+                </div>
+                <span class="badge badge--success">Dispatched</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      document.getElementById('conciergeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ticket = Data.saveConciergeTicket({
+          name: document.getElementById('ccName').value.trim(),
+          pnr: document.getElementById('ccPnr').value.trim(),
+          email: document.getElementById('ccEmail').value.trim(),
+          topic: document.getElementById('ccTopic').value,
+          message: document.getElementById('ccMessage').value.trim()
+        });
+        e.target.reset();
+        renderTickets();
+        App.showToast(`Concierge Case ${ticket.id} logged with MGR Central Desk!`, '✓');
+      });
+
+      renderTickets();
+    })();
+  </script>
+</body>
+</html>
+

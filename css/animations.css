@@ -1,0 +1,310 @@
+/* ==========================================================================
+   RailConnect — Signature Motion, Textures, Radar Sweeps & Custom Cursor
+   ========================================================================== */
+
+/* 1. 2.5% Animated Organic Film-Grain / Linen Texture Overlay */
+.rc-grain {
+  position: fixed;
+  inset: -40%;
+  width: 180%;
+  height: 180%;
+  pointer-events: none;
+  z-index: 9990;
+  opacity: var(--grain-opacity, 0.025);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  animation: grainShift 1.4s steps(4) infinite;
+}
+
+@keyframes grainShift {
+  0%   { transform: translate(0%, 0%); }
+  25%  { transform: translate(-2%, 1.5%); }
+  50%  { transform: translate(1.5%, -2%); }
+  75%  { transform: translate(-1%, -1.5%); }
+  100% { transform: translate(0%, 0%); }
+}
+
+/* 2. Circular Clip-Path View Transition for Theme Toggle */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 9999; }
+
+.theme-wipe-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 9995;
+  pointer-events: none;
+  clip-path: circle(0px at var(--wipe-x, 90%) var(--wipe-y, 40px));
+  transition: clip-path 0.74s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.35s ease;
+}
+
+/* 3. Split Espresso-and-Brass Page Shutter Transition */
+.shutter-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9900;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.shutter-overlay.is-active {
+  pointer-events: auto;
+}
+
+.shutter-curtain {
+  flex: 1;
+  background: var(--shutter-bg);
+  position: relative;
+  will-change: transform;
+  transform: scaleY(0);
+}
+
+.shutter-curtain--top {
+  transform-origin: top center;
+  border-bottom: 1.5px solid var(--shutter-trim);
+}
+
+.shutter-curtain--bottom {
+  transform-origin: bottom center;
+  border-top: 1.5px solid var(--shutter-trim);
+}
+
+.shutter-track-hud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: var(--shutter-ink);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.shutter-monogram {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  letter-spacing: 0.1em;
+  color: var(--shutter-trim);
+}
+
+.shutter-rail-bar {
+  width: min(340px, 74vw);
+  height: 18px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.shutter-rail-line {
+  width: 100%;
+  height: 2px;
+  background: rgba(245, 241, 235, 0.18);
+  position: relative;
+  overflow: hidden;
+}
+
+.shutter-rail-fill {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background: linear-gradient(90deg, var(--shutter-trim), #34D399);
+}
+
+.shutter-loco-dot {
+  position: absolute;
+  left: 0%;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--shutter-trim);
+  box-shadow: 0 0 16px var(--shutter-trim);
+  transform: translateX(-50%);
+}
+
+/* 4. Kinetic Masked Text Split Reveals */
+.line-mask {
+  overflow: hidden;
+  display: block;
+}
+
+.line-inner {
+  display: block;
+  will-change: transform, opacity;
+}
+
+/* 5. Live SVG Path Drawing, Radar Pulse & Moving Train Dots */
+.draw-path {
+  will-change: stroke-dashoffset;
+}
+
+.radar-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radarRingPulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes radarRingPulse {
+  0%   { transform: scale(0.75); opacity: 0.9; }
+  75%  { transform: scale(2.55); opacity: 0; }
+  100% { transform: scale(2.55); opacity: 0; }
+}
+
+.radar-sweep {
+  transform-origin: center;
+  animation: radarSpin 6.5s linear infinite;
+}
+
+@keyframes radarSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.train-glide-dot {
+  animation: trainGlideX 4.5s ease-in-out infinite alternate;
+}
+
+@keyframes trainGlideX {
+  0%   { transform: translateX(0px); }
+  100% { transform: translateX(740px); }
+}
+
+/* 6. Magnetic Custom Cursor */
+.rc-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9980;
+  pointer-events: none;
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rc-cursor {
+    display: block;
+  }
+}
+
+.rc-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  margin-left: -18px;
+  margin-top: -18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width 0.32s var(--ease-editorial),
+              height 0.32s var(--ease-editorial),
+              margin 0.32s var(--ease-editorial),
+              background-color 0.25s ease,
+              border-color 0.25s ease;
+  will-change: transform;
+}
+
+.rc-cursor-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+
+.rc-cursor.is-pill .rc-cursor-ring {
+  width: auto;
+  min-width: 100px;
+  padding-inline: 15px;
+  height: 34px;
+  margin-left: -50px;
+  margin-top: -17px;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-gold));
+  border-color: transparent;
+  box-shadow: 0 12px 28px -8px rgba(200, 90, 50, 0.55);
+}
+
+.rc-cursor.is-pill .rc-cursor-label {
+  opacity: 1;
+}
+
+.rc-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  will-change: transform;
+}
+
+.rc-cursor.is-pill .rc-cursor-dot {
+  opacity: 0;
+  transform: scale(0);
+}
+
+/* 7. Interactive Hover, Tilt & Switch Animations */
+[data-tilt-card] {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.reveal-up {
+  will-change: transform, opacity;
+}
+
+.track-lever-group {
+  transform-origin: 410px 170px;
+  transition: transform 0.7s var(--ease-spring);
+}
+
+.track-switch-svg.is-diverted .track-lever-group {
+  transform: rotate(-28deg);
+}
+
+.track-train-dot {
+  transition: all 0.9s var(--ease-editorial);
+}
+
+.signal-beacon {
+  animation: signalGlow 2.4s ease-in-out infinite;
+}
+
+@keyframes signalGlow {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-grain,
+  .radar-ring,
+  .radar-sweep,
+  .train-glide-dot,
+  .signal-beacon,
+  .aurora-orb,
+  .hero-brass-halo {
+    animation: none !important;
+  }
+  .shutter-curtain,
+  .boarding-pass-shell,
+  .pass-stub {
+    transition-duration: 0.01ms !important;
+  }
+}

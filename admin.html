@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Command Dashboard — RailConnect</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('railconnect_theme') || 'light');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png" />
+</head>
+<body>
+  <div id="rc-header"></div>
+
+  <main>
+    <section class="page-hero page-hero--editorial">
+      <div class="page-hero-backdrop">
+        <img src="assets/images/corridor-metro.jpg" data-parallax="12" alt="Rapid Metro Elevated Telemetry Corridor" />
+        <div class="page-hero-scrim"></div>
+      </div>
+
+      <div class="container">
+        <div class="page-hero-grid">
+          <div>
+            <div class="eyebrow eyebrow--gold">Operations &amp; Telemetry Command</div>
+            <h1 class="display-xl" data-split="hero" style="margin-top:8px;">
+              Admin <span class="font-serif-italic" style="color:var(--accent-gold);">Command</span>
+            </h1>
+          </div>
+          <div class="page-hero-meta">
+            <span class="hud-corner-coords">LOCALSTORE CRUD // REAL-TIME SYNC</span>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="adminResetDbBtn">↺ Reset Demo Data</button>
+              <a href="booking.html" class="btn btn-primary btn-sm">+ Test New Booking</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Animated KPI Counters + Live Telemetry Bar Chart -->
+    <section class="section-pad-sm" style="padding-bottom:18px;">
+      <div class="container">
+        <div class="grid-4" style="margin-bottom:22px;">
+          <div class="surface-card obsidian-band" style="padding:24px;">
+            <div class="field-label">Daily Revenue</div>
+            <div class="kpi-number" id="kpiRevenue" style="margin-top:8px;color:var(--accent-gold);">₹0</div>
+            <div class="font-mono text-muted" style="font-size:0.74rem;margin-top:6px;">Synced with Bookings</div>
+          </div>
+          <div class="surface-card" style="padding:24px;" data-tilt-card>
+            <div class="field-label">Active Trains &amp; Metros</div>
+            <div class="kpi-number" id="kpiServices" style="margin-top:8px;">0</div>
+            <div class="font-mono text-muted" id="kpiBreakdown" style="font-size:0.74rem;margin-top:6px;">-- Rail • -- Metro</div>
+          </div>
+          <div class="surface-card" style="padding:24px;" data-tilt-card>
+            <div class="field-label">Network Occupancy</div>
+            <div class="kpi-number text-metro" id="kpiOccupancy" style="margin-top:8px;">0%</div>
+            <div class="font-mono text-muted" style="font-size:0.74rem;margin-top:6px;">Live Coach Load</div>
+          </div>
+          <div class="surface-card" style="padding:24px;" data-tilt-card>
+            <div class="field-label">Total Bookings</div>
+            <div class="kpi-number text-accent" id="kpiBookings" style="margin-top:8px;">0</div>
+            <div class="font-mono text-muted" id="kpiUpcoming" style="font-size:0.74rem;margin-top:6px;">-- Upcoming Active</div>
+          </div>
+        </div>
+
+        <!-- Live SVG Corridor Utilization Chart -->
+        <div class="surface-card" style="padding:22px 26px;">
+          <div class="flex-between" style="margin-bottom:10px;">
+            <div>
+              <div class="eyebrow">Live Corridor Utilization</div>
+              <h2 class="display-sm" style="margin-top:2px;">Distance &amp; Load Telemetry Across Active Services</h2>
+            </div>
+            <span class="badge badge--metro">● Live SVG Analytics</span>
+          </div>
+          <svg id="adminAnalyticsSvg" viewBox="0 0 880 155" style="width:100%;height:auto;"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sidebar + CRUD Workspace -->
+    <section class="section-pad-sm">
+      <div class="container">
+        <div class="admin-shell">
+          <aside class="surface-card admin-sidebar">
+            <div class="field-label" style="padding:4px 10px 8px;">Command Modules</div>
+            <button type="button" class="admin-nav-btn is-active" data-panel="routes">
+              <span>Routes &amp; Schedules</span>
+              <span class="font-mono" id="badgeRoutesCnt">0</span>
+            </button>
+            <button type="button" class="admin-nav-btn" data-panel="stations">
+              <span>Stations &amp; Skywalks</span>
+              <span class="font-mono" id="badgeStationsCnt">0</span>
+            </button>
+            <button type="button" class="admin-nav-btn" data-panel="reservations">
+              <span>Passenger Reservations</span>
+              <span class="font-mono" id="badgeResCnt">0</span>
+            </button>
+            <button type="button" class="admin-nav-btn" data-panel="fares">
+              <span>Fare Rules Engine</span>
+              <span class="font-mono">₹</span>
+            </button>
+          </aside>
+
+          <div>
+            <!-- PANEL 1: Routes & Schedules CRUD -->
+            <div class="surface-card admin-panel" id="panel-routes" style="padding:24px;">
+              <div class="flex-between" style="margin-bottom:18px;">
+                <div>
+                  <div class="eyebrow">Dispatch Ledger</div>
+                  <h2 class="display-sm" style="margin-top:4px;">Routes &amp; Live Schedules</h2>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="addRouteBtn">+ Add Corridor</button>
+              </div>
+              <div class="data-table-wrap">
+                <table class="data-table" id="routesCrudTable"></table>
+              </div>
+            </div>
+
+            <!-- PANEL 2: Stations CRUD -->
+            <div class="surface-card admin-panel" id="panel-stations" style="padding:24px;display:none;">
+              <div class="flex-between" style="margin-bottom:18px;">
+                <div>
+                  <div class="eyebrow eyebrow--metro">Hub Directory</div>
+                  <h2 class="display-sm" style="margin-top:4px;">Stations &amp; Interchanges</h2>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="addStationBtn">+ Add Station</button>
+              </div>
+              <div class="data-table-wrap">
+                <table class="data-table" id="stationsCrudTable"></table>
+              </div>
+            </div>
+
+            <!-- PANEL 3: Passenger Reservations CRUD -->
+            <div class="surface-card admin-panel" id="panel-reservations" style="padding:24px;display:none;">
+              <div class="flex-between" style="margin-bottom:18px;">
+                <div>
+                  <div class="eyebrow">Manifest Control</div>
+                  <h2 class="display-sm" style="margin-top:4px;">Passenger Reservations</h2>
+                </div>
+                <a href="reservations.html" class="btn btn-outline btn-sm">Open Guest Wallet →</a>
+              </div>
+              <div class="data-table-wrap">
+                <table class="data-table" id="resCrudTable"></table>
+              </div>
+            </div>
+
+            <!-- PANEL 4: Fare Rules Editor -->
+            <div class="surface-card admin-panel" id="panel-fares" style="padding:24px;display:none;">
+              <div class="flex-between" style="margin-bottom:18px;">
+                <div>
+                  <div class="eyebrow">Tariff Governance</div>
+                  <h2 class="display-sm" style="margin-top:4px;">Global Fare &amp; Multiplier Rules</h2>
+                </div>
+                <a href="fares.html" class="btn btn-outline btn-sm">Verify in Matrix →</a>
+              </div>
+
+              <form id="fareRulesForm" style="display:grid;gap:18px;">
+                <div class="grid-2" style="gap:14px;">
+                  <div class="field-group">
+                    <label class="field-label" for="frBasePerKm">Base Rate per km (₹)</label>
+                    <input type="number" step="0.05" min="0.5" class="field-input font-mono" id="frBasePerKm" required />
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="frGstPct">GST Percentage (%)</label>
+                    <input type="number" step="0.5" min="0" max="28" class="field-input font-mono" id="frGstPct" required />
+                  </div>
+                </div>
+
+                <div class="field-label">Class Tariff Multipliers</div>
+                <div class="grid-3" id="frClassMultipliers" style="gap:12px;"></div>
+
+                <div style="display:flex;gap:12px;">
+                  <button type="submit" class="btn btn-primary">Save &amp; Sync Tariff Rules ✓</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW SECTION A: LIVE RAKE ALLOCATION & FLEET CONSIST VISUALIZER -->
+    <section class="section-pad-sm obsidian-band">
+      <div class="obsidian-glow-mesh"></div>
+      <div class="container" style="position:relative;z-index:2;">
+        <div class="flex-between" style="margin-bottom:22px;">
+          <div>
+            <div class="eyebrow eyebrow--gold">Rolling Stock Telemetry</div>
+            <h2 class="display-md" data-split="scroll" style="margin-top:6px;">Rake Composition &amp; Coach Diagnostics</h2>
+          </div>
+          <select class="field-select" id="rakeRouteSelect" style="width:auto;min-width:260px;background:rgba(15,13,11,0.88);color:#F5F1EB;border-color:rgba(229,185,118,0.28);"></select>
+        </div>
+
+        <div class="surface-card" style="padding:24px;">
+          <svg id="rakeConsistSvg" viewBox="0 0 880 140" style="width:100%;height:auto;" aria-label="Train Rake Consist Blueprint"></svg>
+          <div class="flex-between" style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(229,185,118,0.2);">
+            <span class="font-mono" id="rakeCoachReadout" style="font-size:0.82rem;color:var(--accent-gold);">CLICK ANY COACH UNIT TO INSPECT HVAC, LOAD &amp; BRAKE TELEMETRY</span>
+            <span class="badge badge--success">● ALL BOGIE SENSORS NOMINAL</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW SECTION B: AUTOMATED DISPATCH RULES & REAL-TIME AUDIT FEED -->
+    <section class="section-pad-sm">
+      <div class="container">
+        <div class="sticky-split">
+          <div class="surface-card" style="padding:28px;">
+            <div class="eyebrow">Operations Governance</div>
+            <h2 class="display-md" style="margin-top:6px;">Automated Dispatch Rules</h2>
+            <p class="text-muted" style="font-size:0.88rem;margin-top:6px;margin-bottom:18px;">Toggle automated network protections persisted in your local operations profile.</p>
+            <div id="adminPolicySwitches" style="display:grid;gap:12px;"></div>
+          </div>
+
+          <div class="surface-card" style="padding:28px;">
+            <div class="flex-between" style="margin-bottom:16px;">
+              <div>
+                <div class="eyebrow eyebrow--metro">Live Telemetry Stream</div>
+                <h3 class="display-sm" style="margin-top:4px;">Recent Registry Activity Log</h3>
+              </div>
+              <span class="badge badge--neutral">LocalStore Sync</span>
+            </div>
+            <div id="adminAuditFeed" style="display:grid;gap:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Admin Route / Station Edit Slide Drawer -->
+  <div class="slide-drawer-backdrop" id="adminDrawerBackdrop"></div>
+  <aside class="slide-drawer" id="adminDrawer" aria-hidden="true" data-lenis-prevent>
+    <div class="flex-between" style="margin-bottom:20px;">
+      <div>
+        <div class="eyebrow">Editor</div>
+        <h2 class="display-sm" id="adminDrawerTitle" style="margin-top:4px;">Edit Record</h2>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="closeAdminDrawer">✕</button>
+    </div>
+    <form id="adminDrawerForm" style="display:grid;gap:14px;"></form>
+  </aside>
+
+  <div id="rc-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/split-type@0.3.4/umd/index.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const Data = window.RailConnectData;
+      const App = window.RailConnectApp;
+
+      const drawer = document.getElementById('adminDrawer');
+      const backdrop = document.getElementById('adminDrawerBackdrop');
+      const drawerForm = document.getElementById('adminDrawerForm');
+
+      function openDrawer(title, html, onSubmit) {
+        document.getElementById('adminDrawerTitle').textContent = title;
+        drawerForm.innerHTML = html;
+        drawerForm.onsubmit = (e) => {
+          e.preventDefault();
+          onSubmit();
+          closeDrawer();
+        };
+        drawer.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+      }
+
+      document.getElementById('closeAdminDrawer').addEventListener('click', closeDrawer);
+      backdrop.addEventListener('click', closeDrawer);
+
+      document.querySelectorAll('.admin-nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.panel;
+          document.querySelectorAll('.admin-nav-btn').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          document.querySelectorAll('.admin-panel').forEach((p) => {
+            p.style.display = p.id === 'panel-' + target ? 'block' : 'none';
+          });
+        });
+      });
+
+      function renderAnalyticsChart() {
+        const db = Data.getDB();
+        const svg = document.getElementById('adminAnalyticsSvg');
+        const routes = db.routes.slice(0, 10);
+        const maxDist = Math.max(100, ...routes.map((r) => r.distanceKm));
+        const colW = 840 / Math.max(1, routes.length);
+        let pts = [];
+
+        let bars = '';
+        routes.forEach((r, i) => {
+          const x = 28 + i * colW;
+          const h = Math.max(18, Math.round((r.distanceKm / maxDist) * 92));
+          const y = 118 - h;
+          const isMetro = r.mode === 'metro';
+          const fill = isMetro ? 'var(--accent-secondary)' : 'var(--accent-primary)';
+          pts.push(`${x + 18},${y}`);
+          bars += `
+            <rect x="${x}" y="${y}" width="36" height="${h}" rx="8" fill="${fill}" opacity="0.82"/>
+            <text x="${x + 18}" y="138" text-anchor="middle" fill="var(--ink-muted)" font-family="JetBrains Mono, monospace" font-size="9.5">${r.number.replace('RC-', '')}</text>
+            <text x="${x + 18}" y="${y - 6}" text-anchor="middle" fill="var(--ink-primary)" font-family="JetBrains Mono, monospace" font-size="9">${r.distanceKm}k</text>
+          `;
+        });
+
+        const pathD = pts.length ? 'M ' + pts.join(' L ') : '';
+        svg.innerHTML = `
+          <line x1="20" y1="118" x2="860" y2="118" stroke="var(--border-hairline)" stroke-width="1"/>
+          ${bars}
+          ${pathD ? `<path class="draw-path" data-draw-immediate="true" d="${pathD}" fill="none" stroke="var(--accent-gold)" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
+        `;
+        App.initSVGPathDraw(svg);
+      }
+
+      function refreshKPIs() {
+        const m = Data.getMetrics();
+        const db = Data.getDB();
+        App.animateValue(document.getElementById('kpiRevenue'), m.totalRevenue, '₹');
+        App.animateValue(document.getElementById('kpiServices'), m.activeRoutes);
+        document.getElementById('kpiBreakdown').textContent = `${m.activeTrains} Rail • ${m.activeMetros} Metro`;
+        App.animateValue(document.getElementById('kpiOccupancy'), m.occupancyPct, '', '%');
+        App.animateValue(document.getElementById('kpiBookings'), m.totalBookings);
+        document.getElementById('kpiUpcoming').textContent = `${m.upcomingCount} Upcoming Active`;
+
+        document.getElementById('badgeRoutesCnt').textContent = db.routes.length;
+        document.getElementById('badgeStationsCnt').textContent = db.stations.length;
+        document.getElementById('badgeResCnt').textContent = db.reservations.length;
+        App.updateNavReservationBadge();
+      }
+
+      function renderRoutesTable() {
+        const db = Data.getDB();
+        const table = document.getElementById('routesCrudTable');
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Corridor</th>
+              <th>Timings</th>
+              <th>Platform</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${db.routes
+              .map(
+                (r) => `
+              <tr>
+                <td>
+                  <div class="font-mono" style="font-weight:700;">${r.number}</div>
+                  <div style="font-size:0.84rem;">${r.name}</div>
+                </td>
+                <td class="font-mono">${r.from} → ${r.to} <span class="text-muted">(${r.distanceKm} km)</span></td>
+                <td class="font-mono">${r.dep} – ${r.arr}</td>
+                <td class="font-mono">${r.platform}</td>
+                <td><span class="badge ${r.mode === 'metro' ? 'badge--metro' : 'badge--railway'}">${r.status}</span></td>
+                <td>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-outline btn-sm js-edit-route" data-id="${r.id}">Edit</button>
+                    <button type="button" class="btn btn-ghost btn-sm js-del-route" data-id="${r.id}" style="color:var(--danger);">Del</button>
+                  </div>
+                </td>
+              </tr>
+            `
+              )
+              .join('')}
+          </tbody>
+        `;
+
+        table.querySelectorAll('.js-edit-route').forEach((btn) => {
+          btn.addEventListener('click', () => openRouteEditor(Data.getRoute(btn.dataset.id)));
+        });
+        table.querySelectorAll('.js-del-route').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            Data.deleteRoute(btn.dataset.id);
+            renderAll();
+            App.showToast('Route removed from schedule ledger.', '✕');
+          });
+        });
+      }
+
+      function openRouteEditor(route = null) {
+        const db = Data.getDB();
+        const stOpts = db.stations.map((s) => `<option value="${s.code}">${s.code} — ${s.name}</option>`).join('');
+        const isNew = !route;
+        const r = route || {
+          id: '',
+          number: 'RC-' + Math.floor(10000 + Math.random() * 89999),
+          name: 'Corridor Express',
+          mode: 'railway',
+          from: 'MAS',
+          to: 'SBC',
+          dep: '10:00',
+          arr: '14:40',
+          duration: '4h 40m',
+          distanceKm: 362,
+          platform: 'P-02',
+          status: 'On Time'
+        };
+
+        openDrawer(
+          isNew ? 'Add New Corridor' : `Edit ${r.number}`,
+          `
+          <div class="grid-2" style="gap:12px;">
+            <div class="field-group">
+              <label class="field-label">Train / Metro No.</label>
+              <input type="text" class="field-input font-mono" id="edNum" required value="${r.number}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Mode</label>
+              <select class="field-select" id="edMode">
+                <option value="railway" ${r.mode === 'railway' ? 'selected' : ''}>Railway</option>
+                <option value="metro" ${r.mode === 'metro' ? 'selected' : ''}>Metro</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Service Name</label>
+            <input type="text" class="field-input" id="edName" required value="${r.name}" />
+          </div>
+          <div class="grid-2" style="gap:12px;">
+            <div class="field-group">
+              <label class="field-label">Origin</label>
+              <select class="field-select" id="edFrom">${stOpts}</select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Destination</label>
+              <select class="field-select" id="edTo">${stOpts}</select>
+            </div>
+          </div>
+          <div class="grid-3" style="gap:12px;">
+            <div class="field-group">
+              <label class="field-label">Dep</label>
+              <input type="text" class="field-input font-mono" id="edDep" required value="${r.dep}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Arr</label>
+              <input type="text" class="field-input font-mono" id="edArr" required value="${r.arr}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Platform</label>
+              <input type="text" class="field-input font-mono" id="edPlat" required value="${r.platform}" />
+            </div>
+          </div>
+          <div class="grid-2" style="gap:12px;">
+            <div class="field-group">
+              <label class="field-label">Distance (km)</label>
+              <input type="number" class="field-input font-mono" id="edDist" required value="${r.distanceKm}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Status</label>
+              <select class="field-select" id="edStatus">
+                <option ${r.status === 'On Time' ? 'selected' : ''}>On Time</option>
+                <option ${r.status === 'Boarding' ? 'selected' : ''}>Boarding</option>
+                <option ${r.status === 'Express Priority' ? 'selected' : ''}>Express Priority</option>
+                <option ${r.status === 'Delayed 8m' ? 'selected' : ''}>Delayed 8m</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top:8px;">Save Corridor to Registry ✓</button>
+          `,
+          () => {
+            Data.upsertRoute({
+              id: r.id || undefined,
+              number: document.getElementById('edNum').value.trim(),
+              name: document.getElementById('edName').value.trim(),
+              mode: document.getElementById('edMode').value,
+              from: document.getElementById('edFrom').value,
+              to: document.getElementById('edTo').value,
+              dep: document.getElementById('edDep').value.trim(),
+              arr: document.getElementById('edArr').value.trim(),
+              platform: document.getElementById('edPlat').value.trim(),
+              distanceKm: Number(document.getElementById('edDist').value) || 120,
+              status: document.getElementById('edStatus').value
+            });
+            renderAll();
+            App.showToast('Route synced across Search, Schedule & Booking!', '✓');
+          }
+        );
+        document.getElementById('edFrom').value = r.from;
+        document.getElementById('edTo').value = r.to;
+      }
+
+      document.getElementById('addRouteBtn').addEventListener('click', () => openRouteEditor(null));
+
+      function renderStationsTable() {
+        const db = Data.getDB();
+        const table = document.getElementById('stationsCrudTable');
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Station Name</th>
+              <th>City</th>
+              <th>Type</th>
+              <th>Platforms</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${db.stations
+              .map(
+                (s) => `
+              <tr>
+                <td class="font-mono" style="font-weight:700;color:var(--accent-primary);">${s.code}</td>
+                <td style="font-weight:500;">${s.name}</td>
+                <td>${s.city}</td>
+                <td><span class="badge ${s.type === 'Rapid Metro' ? 'badge--metro' : 'badge--neutral'}">${s.type}</span></td>
+                <td class="font-mono">${s.platforms}</td>
+                <td>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-outline btn-sm js-edit-st" data-code="${s.code}">Edit</button>
+                    <button type="button" class="btn btn-ghost btn-sm js-del-st" data-code="${s.code}" style="color:var(--danger);">Del</button>
+                  </div>
+                </td>
+              </tr>
+            `
+              )
+              .join('')}
+          </tbody>
+        `;
+
+        table.querySelectorAll('.js-edit-st').forEach((btn) => {
+          btn.addEventListener('click', () => openStationEditor(Data.getStation(btn.dataset.code)));
+        });
+        table.querySelectorAll('.js-del-st').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            Data.deleteStation(btn.dataset.code);
+            renderAll();
+            App.showToast(`Station ${btn.dataset.code} removed.`, '✕');
+          });
+        });
+      }
+
+      function openStationEditor(station = null) {
+        const s = station || { code: 'VLR', name: 'Vellore Cantt Hub', city: 'Vellore', type: 'Heritage Rail', platforms: 4, skywalk: 'Footbridge & EV concourse link' };
+        openDrawer(
+          station ? `Edit Station ${s.code}` : 'Add Station Hub',
+          `
+          <div class="grid-2" style="gap:12px;">
+            <div class="field-group">
+              <label class="field-label">Station Code</label>
+              <input type="text" class="field-input font-mono" id="stCode" required maxlength="5" value="${s.code}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Platforms</label>
+              <input type="number" class="field-input font-mono" id="stPlat" required min="1" value="${s.platforms}" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Station Name</label>
+            <input type="text" class="field-input" id="stName" required value="${s.name}" />
+          </div>
+          <div class="grid-2" style="gap:12px;">
+            <div class="field-group">
+              <label class="field-label">City</label>
+              <input type="text" class="field-input" id="stCity" required value="${s.city}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Hub Type</label>
+              <select class="field-select" id="stType">
+                <option ${s.type === 'Interchange Hub' ? 'selected' : ''}>Interchange Hub</option>
+                <option ${s.type === 'Rapid Metro' ? 'selected' : ''}>Rapid Metro</option>
+                <option ${s.type === 'Heritage Rail' ? 'selected' : ''}>Heritage Rail</option>
+                <option ${s.type === 'Mountain Terminal' ? 'selected' : ''}>Mountain Terminal</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Skywalk / Interchange Note</label>
+            <input type="text" class="field-input" id="stSky" required value="${s.skywalk}" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top:8px;">Save Station Hub ✓</button>
+          `,
+          () => {
+            Data.upsertStation({
+              code: document.getElementById('stCode').value.trim(),
+              name: document.getElementById('stName').value.trim(),
+              city: document.getElementById('stCity').value.trim(),
+              type: document.getElementById('stType').value,
+              platforms: Number(document.getElementById('stPlat').value) || 2,
+              skywalk: document.getElementById('stSky').value.trim()
+            });
+            renderAll();
+            App.showToast('Station registry updated!', '✓');
+          }
+        );
+      }
+
+      document.getElementById('addStationBtn').addEventListener('click', () => openStationEditor(null));
+
+      function renderReservationsTable() {
+        const db = Data.getDB();
+        const table = document.getElementById('resCrudTable');
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>PNR</th>
+              <th>Passenger</th>
+              <th>Corridor</th>
+              <th>Seat / Class</th>
+              <th>Fare</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${db.reservations
+              .map(
+                (r) => `
+              <tr>
+                <td class="font-mono" style="font-weight:700;">${r.pnr}</td>
+                <td>${(r.passengers && r.passengers[0] && r.passengers[0].name) || 'Guest'}</td>
+                <td class="font-mono">${r.from} → ${r.to} <span class="text-muted">(${r.date})</span></td>
+                <td class="font-mono">${r.classCode} • ${(r.seats || []).join(', ')}</td>
+                <td class="font-mono">${Data.formatCurrency(r.totalFare)}</td>
+                <td>
+                  <span class="badge ${r.status === 'Upcoming' ? 'badge--success' : r.status === 'Cancelled' ? 'badge--danger' : 'badge--neutral'}">
+                    ${r.status}${r.checkedIn ? ' ✓' : ''}
+                  </span>
+                </td>
+                <td>
+                  <div style="display:flex;gap:6px;">
+                    ${
+                      r.status === 'Upcoming'
+                        ? `<button type="button" class="btn btn-outline btn-sm js-admin-checkin" data-pnr="${r.pnr}">${r.checkedIn ? 'Uncheck' : 'Check-In'}</button>
+                           <button type="button" class="btn btn-ghost btn-sm js-admin-cancel" data-pnr="${r.pnr}" style="color:var(--danger);">Cancel</button>`
+                        : `<span class="font-mono text-muted" style="font-size:0.74rem;">Archived</span>`
+                    }
+                  </div>
+                </td>
+              </tr>
+            `
+              )
+              .join('')}
+          </tbody>
+        `;
+
+        table.querySelectorAll('.js-admin-checkin').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            Data.toggleCheckInReservation(btn.dataset.pnr);
+            renderAll();
+            App.showToast(`Check-in status toggled for ${btn.dataset.pnr}`, '✓');
+          });
+        });
+
+        table.querySelectorAll('.js-admin-cancel').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            Data.cancelReservation(btn.dataset.pnr);
+            renderAll();
+            App.showToast(`PNR ${btn.dataset.pnr} cancelled & refunded`, '✕');
+          });
+        });
+      }
+
+      function renderFareRulesForm() {
+        const rules = Data.getDB().fareRules;
+        document.getElementById('frBasePerKm').value = rules.basePerKm;
+        document.getElementById('frGstPct').value = (rules.gstRate * 100).toFixed(1);
+
+        const wrap = document.getElementById('frClassMultipliers');
+        wrap.innerHTML = Object.values(rules.classes)
+          .map(
+            (c) => `
+            <div style="padding:14px;border-radius:12px;border:1px solid var(--border-hairline);background:var(--bg-primary);">
+              <label class="field-label">${c.label}</label>
+              <input type="number" step="0.05" min="0.3" class="field-input font-mono js-cls-mult" data-code="${c.code}" value="${c.multiplier}" style="margin-top:6px;" />
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      document.getElementById('fareRulesForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const db = Data.getDB();
+        const classes = db.fareRules.classes;
+        document.querySelectorAll('.js-cls-mult').forEach((inp) => {
+          const code = inp.dataset.code;
+          if (classes[code]) {
+            classes[code].multiplier = parseFloat(inp.value) || classes[code].multiplier;
+          }
+        });
+        Data.updateFareRules({
+          basePerKm: parseFloat(document.getElementById('frBasePerKm').value) || 2.45,
+          gstRate: (parseFloat(document.getElementById('frGstPct').value) || 5) / 100,
+          classes
+        });
+        App.showToast('Global tariff rules synced across Fares & Booking!', '✓');
+      });
+
+      document.getElementById('adminResetDbBtn').addEventListener('click', () => {
+        Data.resetDB();
+        renderAll();
+        App.showToast('Demo localStorage database restored to defaults.', '↺');
+      });
+
+      function renderRakeConsist() {
+        const db = Data.getDB();
+        const sel = document.getElementById('rakeRouteSelect');
+        if (!sel.options.length) {
+          sel.innerHTML = db.routes.map((r) => `<option value="${r.id}">${r.number} — ${r.name}</option>`).join('');
+          sel.addEventListener('change', renderRakeConsist);
+        }
+        const r = Data.getRoute(sel.value);
+        const coaches = r.mode === 'metro'
+          ? [
+              { code: 'DMC-1', type: 'Cab Motor', occ: '72%', temp: '20.5°C', psi: 'OK' },
+              { code: 'TC-1', type: 'Metro Pod', occ: '81%', temp: '21.0°C', psi: 'OK' },
+              { code: 'M-1', type: 'Skywalk Coach', occ: '84%', temp: '21.0°C', psi: 'OK' },
+              { code: 'TC-2', type: 'Quiet Zone', occ: '64%', temp: '20.5°C', psi: 'OK' },
+              { code: 'DMC-2', type: 'Rear Cab', occ: '69%', temp: '20.8°C', psi: 'OK' }
+            ]
+          : [
+              { code: 'WAP-7', type: '25kV Loco', occ: 'CREW', temp: '32.0°C', psi: '72 PSI' },
+              { code: 'L1', type: 'Pullman Lounge', occ: '88%', temp: '21.5°C', psi: 'OK' },
+              { code: 'H1', type: '1A Executive', occ: '91%', temp: '21.5°C', psi: 'OK' },
+              { code: 'A1', type: '2A Heritage', occ: '85%', temp: '22.0°C', psi: 'OK' },
+              { code: 'B2', type: '3A Comfort', occ: '94%', temp: '22.2°C', psi: 'OK' },
+              { code: 'EOG', type: 'Power Car', occ: 'GEN', temp: '29.0°C', psi: 'OK' }
+            ];
+
+        const svg = document.getElementById('rakeConsistSvg');
+        let html = `<line x1="20" y1="112" x2="860" y2="112" stroke="rgba(229,185,118,0.35)" stroke-width="3"/>`;
+        coaches.forEach((c, i) => {
+          const x = 32 + i * 138;
+          const isLoco = i === 0;
+          const color = isLoco ? 'var(--accent-primary)' : r.mode === 'metro' ? '#34D399' : '#E5B976';
+          html += `
+            <g class="js-coach-unit" data-info="${c.code} (${c.type}) • LOAD: ${c.occ} • HVAC: ${c.temp} • BRAKES: ${c.psi}" style="cursor:pointer;">
+              <rect x="${x}" y="38" width="122" height="58" rx="${isLoco ? '18' : '10'}" fill="rgba(255,255,255,0.06)" stroke="${color}" stroke-width="2"/>
+              <circle cx="${x + 28}" cy="104" r="6" fill="${color}"/>
+              <circle cx="${x + 94}" cy="104" r="6" fill="${color}"/>
+              <text x="${x + 61}" y="64" text-anchor="middle" fill="#F5F1EB" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">${c.code}</text>
+              <text x="${x + 61}" y="82" text-anchor="middle" fill="#A9A196" font-family="Plus Jakarta Sans, sans-serif" font-size="10">${c.type}</text>
+            </g>
+          `;
+        });
+        svg.innerHTML = html;
+        svg.querySelectorAll('.js-coach-unit').forEach((g) => {
+          g.addEventListener('click', () => {
+            document.getElementById('rakeCoachReadout').textContent = g.dataset.info;
+          });
+        });
+      }
+
+      const POLICY_KEY = 'rc_admin_policies_v1';
+      let policies = [
+        { id: 'hold', title: 'Auto-Hold Metro Skywalk Transfer (12m)', desc: 'Synchronizes M-02/M-04 departure gates when incoming expresses trail.', on: true },
+        { id: 'surge', title: 'Peak Dynamic Surge Guardrails', desc: 'Caps festive weekend multipliers cleanly below 3.5x across all classes.', on: true },
+        { id: 'quota', title: 'Priority Senior & Ladies Berth Lock', desc: 'Reserves front bays S-01, S-02, S-04, S-08 automatically on coach maps.', on: true }
+      ];
+      try {
+        const saved = localStorage.getItem(POLICY_KEY);
+        if (saved) policies = JSON.parse(saved);
+      } catch (e) {}
+
+      function renderPoliciesAndAudit() {
+        const polWrap = document.getElementById('adminPolicySwitches');
+        polWrap.innerHTML = policies
+          .map(
+            (p) => `
+            <div style="padding:14px 16px;border-radius:12px;border:1px solid var(--border-hairline);background:var(--bg-primary);display:flex;align-items:center;justify-content:space-between;gap:14px;">
+              <div>
+                <div style="font-weight:600;font-size:0.9rem;">${p.title}</div>
+                <div class="text-muted" style="font-size:0.8rem;margin-top:2px;">${p.desc}</div>
+              </div>
+              <button type="button" class="rc-switch ${p.on ? 'is-on' : ''} js-policy-toggle" data-id="${p.id}" aria-pressed="${p.on}"></button>
+            </div>
+          `
+          )
+          .join('');
+        polWrap.querySelectorAll('.js-policy-toggle').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = policies.find((x) => x.id === btn.dataset.id);
+            if (p) p.on = !p.on;
+            try { localStorage.setItem(POLICY_KEY, JSON.stringify(policies)); } catch (e) {}
+            renderPoliciesAndAudit();
+            App.showToast(`Policy "${p.title}" ${p.on ? 'enabled' : 'paused'}`, '✓');
+          });
+        });
+
+        const db = Data.getDB();
+        const auditWrap = document.getElementById('adminAuditFeed');
+        const entries = db.reservations.slice(0, 4).map((r) => ({
+          tag: r.status.toUpperCase(),
+          color: r.status === 'Cancelled' ? 'badge--danger' : 'badge--success',
+          text: `PNR ${r.pnr} • ${r.from}→${r.to} (${r.classCode})`,
+          meta: Data.formatCurrency(r.totalFare)
+        }));
+        auditWrap.innerHTML = entries
+          .map(
+            (e) => `
+            <div style="padding:12px 14px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border-hairline);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="badge ${e.color}">${e.tag}</span>
+                <span class="font-mono" style="font-size:0.8rem;">${e.text}</span>
+              </div>
+              <span class="font-mono text-muted" style="font-size:0.78rem;">${e.meta}</span>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      function renderAll() {
+        refreshKPIs();
+        renderAnalyticsChart();
+        renderRakeConsist();
+        renderPoliciesAndAudit();
+        renderRoutesTable();
+        renderStationsTable();
+        renderReservationsTable();
+        renderFareRulesForm();
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
+

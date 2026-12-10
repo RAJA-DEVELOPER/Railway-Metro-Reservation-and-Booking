@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fare Matrix &amp; Classes — RailConnect</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('railconnect_theme') || 'light');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png" />
+</head>
+<body>
+  <div id="rc-header"></div>
+
+  <main>
+    <section class="page-hero page-hero--editorial">
+      <div class="page-hero-backdrop">
+        <img src="assets/images/hero-fare-matrix.jpg" data-parallax="12" alt="First Class Pullman Lounge Interior" />
+        <div class="page-hero-scrim"></div>
+      </div>
+
+      <div class="container">
+        <div class="page-hero-grid">
+          <div>
+            <div class="eyebrow eyebrow--gold">Transparent Tariff Atelier</div>
+            <h1 class="display-xl" data-split="hero" style="margin-top:8px;">
+              Dynamic Fare <span class="font-serif-italic" style="color:var(--accent-gold);">Matrix</span>
+            </h1>
+          </div>
+          <div class="page-hero-meta">
+            <span class="hud-corner-coords" id="fareRuleSyncBadge">BASE RATE: ₹2.45 / KM</span>
+            <a href="admin.html" class="btn btn-outline btn-sm">Adjust Rules in Admin →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div data-marquee-mount></div>
+
+    <!-- Dynamic Fare Calculator + Obsidian Receipt Ledger -->
+    <section class="section-pad-sm">
+      <div class="container">
+        <div class="grid-2" style="align-items:stretch;gap:26px;">
+          <div class="surface-card" style="padding:30px;display:grid;gap:18px;">
+            <div>
+              <div class="eyebrow">Live Tariff Simulator</div>
+              <h2 class="display-md" style="margin-top:6px;">Compute Exact Corridor Fare</h2>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="fareRouteSel">Select Corridor</label>
+              <select class="field-select" id="fareRouteSel"></select>
+            </div>
+
+            <div class="grid-2" style="gap:14px;">
+              <div class="field-group">
+                <label class="field-label" for="fareClassSel">Cabin Class</label>
+                <select class="field-select" id="fareClassSel"></select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fareQuotaSel">Concession Quota</label>
+                <select class="field-select" id="fareQuotaSel">
+                  <option value="general">General Adult (0% Off)</option>
+                  <option value="ladies">Ladies Priority (15% Off)</option>
+                  <option value="student">Student Pass (25% Off)</option>
+                  <option value="senior">Senior Citizen (40% Off)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2" style="gap:14px;">
+              <div class="field-group">
+                <label class="field-label" for="farePaxInput">Passengers (<span id="farePaxLabel">2</span>)</label>
+                <input type="range" id="farePaxInput" min="1" max="6" value="2" style="accent-color:var(--accent-primary);" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fareDistInput">Distance (<span id="fareDistLabel">362</span> km)</label>
+                <input type="range" id="fareDistInput" min="15" max="900" value="362" style="accent-color:var(--accent-secondary);" />
+              </div>
+            </div>
+          </div>
+
+          <div class="surface-card obsidian-band" style="padding:30px;display:flex;flex-direction:column;justify-content:space-between;">
+            <div class="obsidian-glow-mesh"></div>
+            <div style="position:relative;z-index:2;">
+              <div class="flex-between">
+                <span class="eyebrow eyebrow--gold">Calculated Breakdown</span>
+                <span class="badge badge--gold" id="fareBadgeClass">LOUNGE</span>
+              </div>
+
+              <div style="margin-top:20px;">
+                <div class="field-label">Grand Total Payable (Incl. GST &amp; Concierge)</div>
+                <div class="kpi-number" id="fareTotalDisplay" style="margin-top:6px;color:var(--accent-gold);">₹0</div>
+              </div>
+
+              <div style="display:grid;gap:12px;margin-top:24px;padding-top:18px;border-top:1px solid rgba(229,185,118,0.2);">
+                <div class="flex-between">
+                  <span class="text-muted">Per-Traveler Tariff</span>
+                  <span class="font-mono" id="fareSingleDisplay">₹0</span>
+                </div>
+                <div class="flex-between">
+                  <span class="text-muted">Concession Applied</span>
+                  <span class="font-mono" style="color:#34D399;" id="fareDiscountDisplay">0%</span>
+                </div>
+                <div class="flex-between">
+                  <span class="text-muted">Base Subtotal</span>
+                  <span class="font-mono" id="fareSubtotalDisplay">₹0</span>
+                </div>
+                <div class="flex-between">
+                  <span class="text-muted">GST (5%) + Track Safety Fee</span>
+                  <span class="font-mono" id="fareTaxesDisplay">₹0</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:2;">
+              <a href="booking.html" id="fareBookCta" class="btn btn-primary" data-magnetic>Proceed to Seat Selection →</a>
+              <a href="search.html" class="btn btn-outline">Compare Corridors</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Luxury Class Comparison Grid -->
+    <section class="section-pad-sm" style="border-top:1px solid var(--border-hairline);">
+      <div class="container">
+        <div style="margin-bottom:28px;">
+          <div class="eyebrow">Cabin Architecture</div>
+          <h2 class="display-md" data-split="scroll" style="margin-top:8px;">Luxury Class Comparison</h2>
+        </div>
+
+        <div class="grid-3" id="fareClassesGrid"></div>
+      </div>
+    </section>
+
+    <!-- NEW SECTION A: MULTI-CITY & WEEKEND CORRIDOR PASS BUILDER -->
+    <section class="section-pad-sm obsidian-band">
+      <div class="obsidian-glow-mesh"></div>
+      <div class="container" style="position:relative;z-index:2;">
+        <div class="sticky-split" style="align-items:center;">
+          <div>
+            <div class="eyebrow eyebrow--gold">Curated Multi-Ride Passes</div>
+            <h2 class="display-lg" data-split="scroll" style="margin-top:8px;">Heritage &amp; Commuter <span class="font-serif-italic" style="color:var(--accent-gold);">Bundles</span></h2>
+            <p class="lead-copy" style="margin-top:12px;">
+              Combine inter-city Express legs with unlimited Skywalk Metro rides under one QR pass and save up to 22%.
+            </p>
+            <div class="filter-bar" id="bundleSelectorBar" style="margin-top:22px;">
+              <button type="button" class="filter-pill is-active" data-bundle="triangle">Southern Triangle</button>
+              <button type="button" class="filter-pill filter-pill--metro" data-bundle="commuter">Tech + Airport 7-Day</button>
+              <button type="button" class="filter-pill" data-bundle="nilgiri">Nilgiri Weekend Duo</button>
+            </div>
+          </div>
+
+          <div class="surface-card" style="padding:30px;" id="bundleDetailCard"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW SECTION B: CABIN ERGONOMICS & DIMENSION BLUEPRINT -->
+    <section class="section-pad-sm">
+      <div class="container">
+        <div class="flex-between" style="margin-bottom:24px;">
+          <div>
+            <div class="eyebrow">Architectural Seat Specs</div>
+            <h2 class="display-md" data-split="scroll" style="margin-top:6px;">Cabin Ergonomics &amp; Dimensions</h2>
+          </div>
+          <div class="filter-bar" id="blueprintClassTabs">
+            <button type="button" class="filter-pill is-active" data-bp="Lounge">First Class Lounge</button>
+            <button type="button" class="filter-pill" data-bp="1A">1A Private Coupe</button>
+            <button type="button" class="filter-pill" data-bp="2A">2A Heritage</button>
+            <button type="button" class="filter-pill filter-pill--metro" data-bp="Metro">Metro Smart Pod</button>
+          </div>
+        </div>
+
+        <div class="bento-mosaic">
+          <div class="surface-card bento-span-7" style="padding:28px;">
+            <svg viewBox="0 0 620 210" style="width:100%;height:auto;" id="cabinBlueprintSvg" aria-label="Cabin Seat Dimension Blueprint">
+              <rect x="40" y="34" width="540" height="140" rx="20" fill="var(--bg-primary)" stroke="var(--border-strong)" stroke-width="2"/>
+              <path class="draw-path" d="M 140 144 L 185 144 L 210 68 L 238 68" fill="none" stroke="var(--accent-primary)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path class="draw-path" d="M 120 156 L 440 156" fill="none" stroke="var(--accent-gold)" stroke-width="1.8" stroke-dasharray="5 4"/>
+              <circle cx="120" cy="156" r="4" fill="var(--accent-gold)"/>
+              <circle cx="440" cy="156" r="4" fill="var(--accent-gold)"/>
+              <text x="280" y="148" text-anchor="middle" fill="var(--accent-primary)" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" id="bpSvgPitch">PITCH: 54 INCHES LEGROOM</text>
+              <text x="310" y="88" text-anchor="middle" fill="var(--ink-primary)" font-family="JetBrains Mono, monospace" font-size="12" id="bpSvgWidth">WIDTH: 26" WALNUT CLUB ARMCHAIR</text>
+              <text x="310" y="114" text-anchor="middle" fill="var(--accent-secondary)" font-family="JetBrains Mono, monospace" font-size="11" id="bpSvgRecline">RECLINE: 165° LOUNGE • ACOUSTIC 42 dB</text>
+            </svg>
+          </div>
+
+          <div class="surface-card bento-span-5" style="padding:26px;display:grid;gap:14px;" id="blueprintStatsBox"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="rc-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/split-type@0.3.4/umd/index.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const Data = window.RailConnectData;
+      const App = window.RailConnectApp;
+      const db = Data.getDB();
+
+      document.getElementById('fareRuleSyncBadge').textContent = `BASE RATE: ₹${db.fareRules.basePerKm} / KM • GST ${(db.fareRules.gstRate * 100).toFixed(0)}%`;
+
+      const routeSel = document.getElementById('fareRouteSel');
+      const classSel = document.getElementById('fareClassSel');
+      const quotaSel = document.getElementById('fareQuotaSel');
+      const paxInput = document.getElementById('farePaxInput');
+      const distInput = document.getElementById('fareDistInput');
+
+      routeSel.innerHTML = db.routes
+        .map((r) => `<option value="${r.id}">${r.number} — ${r.name} (${r.distanceKm} km)</option>`)
+        .join('');
+
+      classSel.innerHTML = Object.values(db.fareRules.classes)
+        .map((c) => `<option value="${c.code}">${c.label}</option>`)
+        .join('');
+
+      routeSel.addEventListener('change', () => {
+        const r = Data.getRoute(routeSel.value);
+        distInput.value = r.distanceKm;
+        document.getElementById('fareDistLabel').textContent = r.distanceKm;
+        if (!r.classes.includes(classSel.value)) {
+          classSel.value = r.classes[0];
+        }
+        recalc();
+      });
+
+      [classSel, quotaSel, paxInput, distInput].forEach((el) => {
+        el.addEventListener('input', () => {
+          document.getElementById('farePaxLabel').textContent = paxInput.value;
+          document.getElementById('fareDistLabel').textContent = distInput.value;
+          recalc();
+        });
+      });
+
+      function recalc() {
+        const dist = Number(distInput.value);
+        const clsCode = classSel.value;
+        const pax = Number(paxInput.value);
+        const quota = quotaSel.value;
+        const calc = Data.calculateFare(dist, clsCode, pax, quota);
+
+        document.getElementById('fareBadgeClass').textContent = clsCode.toUpperCase();
+        App.animateValue(document.getElementById('fareTotalDisplay'), calc.total, '₹');
+        App.animateValue(document.getElementById('fareSingleDisplay'), calc.discountedSingle, '₹');
+        document.getElementById('fareDiscountDisplay').textContent = Math.round(calc.discountRate * 100) + '%';
+        App.animateValue(document.getElementById('fareSubtotalDisplay'), calc.subtotal, '₹');
+        App.animateValue(document.getElementById('fareTaxesDisplay'), calc.gst + calc.serviceFee, '₹');
+
+        const route = Data.getRoute(routeSel.value);
+        const bookCls = route.classes.includes(clsCode) ? clsCode : route.classes[0];
+        document.getElementById('fareBookCta').href = `booking.html?route=${encodeURIComponent(route.id)}&class=${encodeURIComponent(bookCls)}`;
+        renderClassGrid(dist, quota);
+      }
+
+      function renderClassGrid(dist, quota) {
+        const grid = document.getElementById('fareClassesGrid');
+        const freshRules = Data.getDB().fareRules;
+        grid.innerHTML = Object.values(freshRules.classes)
+          .map((c) => {
+            const sample = Data.calculateFare(dist, c.code, 1, quota);
+            const isMetro = c.code === 'Metro';
+            return `
+              <article class="surface-card" style="padding:26px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;" data-tilt-card>
+                <div>
+                  <div class="flex-between">
+                    <span class="badge ${isMetro ? 'badge--metro' : c.code === 'Lounge' ? 'badge--gold' : 'badge--railway'}">${c.code}</span>
+                    <span class="font-mono text-muted" style="font-size:0.74rem;">${c.multiplier}x Multiplier</span>
+                  </div>
+                  <h3 class="display-sm" style="margin-top:12px;">${c.label}</h3>
+                  <div class="font-mono text-muted" style="font-size:0.78rem;margin-top:4px;">Layout: ${c.seatLayout} • Coach ${c.coachPrefix}</div>
+
+                  <ul style="margin-top:16px;display:grid;gap:8px;font-size:0.86rem;color:var(--ink-muted);">
+                    ${c.perks.map((p) => `<li style="display:flex;gap:8px;"><span style="color:var(--accent-primary);">✦</span><span>${p}</span></li>`).join('')}
+                  </ul>
+                </div>
+
+                <div style="padding-top:16px;border-top:1px solid var(--border-hairline);display:flex;align-items:center;justify-content:space-between;">
+                  <div>
+                    <div class="field-label">Est. Single (${dist} km)</div>
+                    <div class="font-mono" style="font-size:1.4rem;font-weight:700;color:var(--accent-primary);">${Data.formatCurrency(sample.discountedSingle)}</div>
+                  </div>
+                  <a href="booking.html?class=${encodeURIComponent(c.code)}" class="btn btn-outline btn-sm">Book ${c.shortLabel}</a>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+        App.initTiltCards(grid);
+      }
+
+      const initRoute = Data.getRoute(routeSel.value);
+      distInput.value = initRoute.distanceKm;
+      document.getElementById('fareDistLabel').textContent = initRoute.distanceKm;
+      recalc();
+
+      // New Section A: Multi-City Bundle Configurator
+      const bundles = {
+        triangle: {
+          badge: 'SAVE 22% • 5 DAYS VALID',
+          name: 'Southern Heritage Triangle Pass',
+          legs: 'MAS → SBC → CBE → MAS + Unlimited Metro Skywalks',
+          price: 6850,
+          normal: 8790,
+          href: 'booking.html?route=rc-12007&class=Lounge'
+        },
+        commuter: {
+          badge: 'SAVE 18% • 7 DAYS UNLIMITED',
+          name: 'Airport + OMR Tech Executive Bundle',
+          legs: 'Unlimited QR Gate Trips across MAS, MAA & OMR Lines',
+          price: 890,
+          normal: 1085,
+          href: 'booking.html?route=rc-m01&class=Metro'
+        },
+        nilgiri: {
+          badge: 'SAVE 20% • COUPLE SUITE',
+          name: 'Nilgiri Horizon Scenic Duo',
+          legs: '2x First Class 1A Sleeper + Mettupalayam Heritage Transfer',
+          price: 5490,
+          normal: 6860,
+          href: 'booking.html?route=rc-22601&class=1A'
+        }
+      };
+
+      function renderBundle(key) {
+        const b = bundles[key];
+        document.getElementById('bundleDetailCard').innerHTML = `
+          <span class="badge badge--gold">${b.badge}</span>
+          <h3 class="display-md" style="margin-top:12px;">${b.name}</h3>
+          <p class="text-muted" style="font-size:0.9rem;margin-top:6px;">${b.legs}</p>
+          <div class="hairline-divider" style="margin-block:18px;"></div>
+          <div class="flex-between">
+            <div>
+              <div class="field-label">Bundle Tariff</div>
+              <div style="display:flex;align-items:baseline;gap:10px;margin-top:4px;">
+                <span class="kpi-number" id="bundlePriceAnim" style="font-size:2.1rem;color:var(--accent-gold);">${Data.formatCurrency(b.price)}</span>
+                <span class="font-mono text-muted" style="text-decoration:line-through;font-size:0.9rem;">${Data.formatCurrency(b.normal)}</span>
+              </div>
+            </div>
+            <a href="${b.href}" class="btn btn-primary" data-magnetic>Book Bundle →</a>
+          </div>
+        `;
+        App.animateValue(document.getElementById('bundlePriceAnim'), b.price, '₹');
+      }
+      document.querySelectorAll('#bundleSelectorBar .filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#bundleSelectorBar .filter-pill').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          renderBundle(btn.dataset.bundle);
+        });
+      });
+      renderBundle('triangle');
+
+      // New Section B: Cabin Ergonomics Blueprint
+      const bpSpecs = {
+        Lounge: { pitch: '54 INCHES LEGROOM', width: '26" WALNUT CLUB ARMCHAIR', recline: '165° LOUNGE • 42 dB QUIET', luggage: '50 kg Valet Vault', power: 'Dual USB-C 65W + Wireless' },
+        '1A': { pitch: '68 INCHES BERTH LENGTH', width: '28" PRIVATE COUPE', recline: '180° FLAT SLEEPER', luggage: '70 kg Lockable Cabin', power: '230V AC + Reading Sconce' },
+        '2A': { pitch: '46 INCHES TIER CLEARANCE', width: '24" VELVET BERTH', recline: '180° CURTAINED BERTH', luggage: '50 kg Under-Berth Rack', power: 'Dual USB-C Fast Charge' },
+        Metro: { pitch: '36 INCHES ERGONOMIC', width: '21" LONGITUDINAL POD', recline: 'UPRIGHT URBAN CONTOUR', luggage: '30 kg Overhead + Buggy Bay', power: 'Gigabit Wi-Fi + Qi Pad' }
+      };
+
+      function renderBlueprint(key) {
+        const s = bpSpecs[key];
+        document.getElementById('bpSvgPitch').textContent = `PITCH: ${s.pitch}`;
+        document.getElementById('bpSvgWidth').textContent = `WIDTH: ${s.width}`;
+        document.getElementById('bpSvgRecline').textContent = `RECLINE: ${s.recline}`;
+        document.getElementById('blueprintStatsBox').innerHTML = `
+          <div style="padding:14px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-hairline);">
+            <div class="field-label">Seat / Berth Geometry</div>
+            <div class="font-mono" style="font-weight:700;margin-top:4px;color:var(--accent-primary);">${s.pitch} • ${s.width}</div>
+          </div>
+          <div style="padding:14px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-hairline);">
+            <div class="field-label">Baggage &amp; Valet Capacity</div>
+            <div class="font-mono" style="font-weight:600;margin-top:4px;">${s.luggage}</div>
+          </div>
+          <div style="padding:14px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-hairline);">
+            <div class="field-label">Onboard Power &amp; Connectivity</div>
+            <div class="font-mono" style="font-weight:600;margin-top:4px;color:var(--accent-secondary);">${s.power}</div>
+          </div>
+        `;
+        App.initSVGPathDraw(document.getElementById('cabinBlueprintSvg').parentElement);
+      }
+      document.querySelectorAll('#blueprintClassTabs .filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#blueprintClassTabs .filter-pill').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          renderBlueprint(btn.dataset.bp);
+        });
+      });
+      renderBlueprint('Lounge');
+    })();
+  </script>
+</body>
+</html>
+

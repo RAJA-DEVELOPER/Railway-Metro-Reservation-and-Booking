@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="RailConnect">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#100E0C"/>
+  <g fill="none" stroke="#E5B976" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 46h28"/>
+    <path d="M22 38h20l-2-19H24z"/>
+    <path d="M27 28h10"/>
+    <path d="M22 38l-4 8M42 38l4 8"/>
+  </g>
+  <circle cx="27" cy="33" r="1.8" fill="#E5B976"/>
+  <circle cx="37" cy="33" r="1.8" fill="#E5B976"/>
+</svg>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Reservations Wallet — RailConnect</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('railconnect_theme') || 'light');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png" />
+</head>
+<body>
+  <div id="rc-header"></div>
+
+  <main>
+    <section class="page-hero page-hero--editorial">
+      <div class="page-hero-backdrop">
+        <img src="assets/images/hero-reservations-vault.jpg" data-parallax="12" alt="Grand Railway Concourse Vault" />
+        <div class="page-hero-scrim"></div>
+      </div>
+
+      <div class="container">
+        <div class="page-hero-grid">
+          <div>
+            <div class="eyebrow eyebrow--gold">Digital Boarding Pass Vault</div>
+            <h1 class="display-xl" data-split="hero" style="margin-top:8px;">
+              My <span class="font-serif-italic" style="color:var(--accent-gold);">Reservations</span>
+            </h1>
+          </div>
+          <div class="page-hero-meta">
+            <span class="hud-corner-coords">PNR WALLET // TEAR STUB TO CHECK IN</span>
+            <a href="booking.html" class="btn btn-primary" data-magnetic>+ Reserve New Journey</a>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:26px;gap:14px;">
+          <div style="padding:16px 20px;border-radius:16px;background:rgba(24,22,19,0.78);border:1px solid rgba(229,185,118,0.25);">
+            <div class="field-label">Active Upcoming Passes</div>
+            <div class="kpi-number" id="walletStatUpcoming" style="font-size:1.9rem;color:var(--accent-gold);margin-top:6px;">0</div>
+          </div>
+          <div style="padding:16px 20px;border-radius:16px;background:rgba(24,22,19,0.78);border:1px solid rgba(229,185,118,0.25);">
+            <div class="field-label">Total Corridors Booked</div>
+            <div class="kpi-number" id="walletStatTotal" style="font-size:1.9rem;color:#F5F1EB;margin-top:6px;">0</div>
+          </div>
+          <div style="padding:16px 20px;border-radius:16px;background:rgba(24,22,19,0.78);border:1px solid rgba(229,185,118,0.25);">
+            <div class="field-label">Estimated CO₂ Offset</div>
+            <div class="kpi-number" style="font-size:1.9rem;color:#34D399;margin-top:6px;">82.4%</div>
+          </div>
+        </div>
+
+        <div class="flex-between" style="margin-top:24px;gap:14px;">
+          <div class="filter-bar" id="resTabsBar">
+            <button type="button" class="filter-pill is-active" data-tab="Upcoming">Upcoming (<span id="cntUpcoming">0</span>)</button>
+            <button type="button" class="filter-pill" data-tab="Completed">Completed (<span id="cntCompleted">0</span>)</button>
+            <button type="button" class="filter-pill" data-tab="Cancelled">Cancelled (<span id="cntCancelled">0</span>)</button>
+            <button type="button" class="filter-pill" data-tab="ALL">All Passes</button>
+          </div>
+
+          <div style="min-width:260px;flex:0 1 340px;">
+            <input type="search" class="field-input font-mono" id="pnrSearchInput" placeholder="Filter by PNR, Name, or MAS..." />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div data-marquee-mount></div>
+
+    <section class="section-pad-sm">
+      <div class="container">
+        <div id="reservationsWalletList" style="display:grid;gap:34px;"></div>
+      </div>
+    </section>
+
+    <!-- NEW SECTION A: PRE-BOARDING CONCIERGE & SKYWALK CHECKLIST -->
+    <section class="section-pad-sm" style="border-top:1px solid var(--border-hairline);">
+      <div class="container">
+        <div class="sticky-split">
+          <div class="surface-card obsidian-band" style="padding:30px;">
+            <div class="obsidian-glow-mesh"></div>
+            <div style="position:relative;z-index:2;">
+              <div class="eyebrow eyebrow--gold">Next Priority Departure</div>
+              <h2 class="display-md" style="margin-top:8px;" id="nextTripTitle">Coromandel Grand Shatabdi</h2>
+              <div class="font-mono" style="font-size:0.9rem;color:var(--accent-gold);margin-top:8px;" id="nextTripMeta">MAS → SBC • PNR RC894210</div>
+              <div class="hairline-divider" style="margin-block:18px;"></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div>
+                  <div class="field-label">Recommended Arrival</div>
+                  <div class="font-mono" style="font-size:1.3rem;font-weight:700;color:#34D399;margin-top:4px;">T − 20 MIN</div>
+                </div>
+                <div>
+                  <div class="field-label">Skywalk Gate</div>
+                  <div class="font-mono" style="font-size:1.3rem;font-weight:700;margin-top:4px;" id="nextTripGate">P-01 / B2</div>
+                </div>
+              </div>
+              <p class="text-muted" style="font-size:0.86rem;margin-top:16px;">
+                Slide the brass tear rail on your boarding pass above to pre-check in before arriving at the glass skywalk turnstiles.
+              </p>
+            </div>
+          </div>
+
+          <div class="surface-card" style="padding:30px;">
+            <div class="flex-between" style="margin-bottom:16px;">
+              <div>
+                <div class="eyebrow">Travel Readiness</div>
+                <h3 class="display-sm" style="margin-top:4px;">Pre-Boarding Skywalk Checklist</h3>
+              </div>
+              <span class="badge badge--metro" id="checklistPctBadge">0% READY</span>
+            </div>
+            <div id="preBoardingChecklist" style="display:grid;gap:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW SECTION B: PULLMAN PATRON TIER & CARBON LEDGER -->
+    <section class="section-pad-sm obsidian-band">
+      <div class="obsidian-glow-mesh"></div>
+      <div class="container" style="position:relative;z-index:2;">
+        <div class="bento-mosaic" style="align-items:center;">
+          <div class="surface-card bento-span-7" style="padding:30px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;">
+            <div style="flex:1 1 280px;">
+              <div class="eyebrow eyebrow--gold">Loyalty &amp; Impact Ledger</div>
+              <h2 class="display-md" style="margin-top:8px;">Burnished Copper Tier</h2>
+              <p class="text-muted" style="font-size:0.9rem;margin-top:8px;" id="patronTierDesc">
+                Calculated live from your RailConnect wallet reservations. Unlock Obsidian Sovereign Lounge privileges at 2,500 km.
+              </p>
+              <div style="display:flex;gap:12px;margin-top:18px;flex-wrap:wrap;">
+                <span class="badge badge--gold">Complimentary Espresso</span>
+                <span class="badge badge--metro">Priority Skywalk Buggy</span>
+              </div>
+            </div>
+
+            <svg width="136" height="136" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(229,185,118,0.18)" stroke-width="9"/>
+              <circle id="patronArcCircle" cx="60" cy="60" r="48" fill="none" stroke="var(--accent-gold)" stroke-width="9" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="301.6" stroke-dashoffset="90"/>
+              <text x="60" y="56" text-anchor="middle" fill="#F5F1EB" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" id="patronArcText">1,420</text>
+              <text x="60" y="74" text-anchor="middle" fill="#A9A196" font-family="JetBrains Mono, monospace" font-size="9">CURATED KM</text>
+            </svg>
+          </div>
+
+          <div class="bento-span-5" style="display:grid;gap:18px;">
+            <div class="surface-card" style="padding:24px;" data-tilt-card>
+              <div class="field-label">Cumulative Carbon Offset</div>
+              <div class="kpi-number" style="color:#34D399;margin-top:8px;" id="patronCarbonKg">118 kg</div>
+              <div class="text-muted" style="font-size:0.84rem;margin-top:4px;">CO₂ avoided vs domestic short-haul flights</div>
+            </div>
+            <div class="surface-card" style="padding:24px;" data-tilt-card>
+              <div class="field-label">Total Invested Across Passes</div>
+              <div class="kpi-number" style="color:var(--accent-gold);margin-top:8px;" id="patronTotalSpend">₹0</div>
+              <div class="text-muted" style="font-size:0.84rem;margin-top:4px;">Includes Lounge, Express &amp; Metro bookings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Cancel Ticket Interactive Drawer -->
+  <div class="slide-drawer-backdrop" id="cancelBackdrop"></div>
+  <aside class="slide-drawer" id="cancelDrawer" aria-hidden="true" data-lenis-prevent>
+    <div class="flex-between" style="margin-bottom:20px;">
+      <div>
+        <div class="eyebrow">Refund Concierge</div>
+        <h2 class="display-sm" style="margin-top:4px;">Cancel Reservation</h2>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="closeCancelDrawer">✕</button>
+    </div>
+
+    <div class="surface-card" style="padding:18px;margin-bottom:18px;">
+      <div class="field-label">PNR Reference</div>
+      <div class="font-mono" style="font-size:1.3rem;font-weight:700;" id="cdPnr">RC------</div>
+      <div class="text-muted" style="font-size:0.88rem;margin-top:4px;" id="cdRoute">Route Info</div>
+    </div>
+
+    <div style="padding:18px;border-radius:14px;border:1px solid var(--border-hairline);background:var(--bg-subtle);margin-bottom:20px;">
+      <div class="flex-between" style="margin-bottom:10px;">
+        <span class="text-muted">Original Fare Paid</span>
+        <span class="font-mono" id="cdOriginalFare">₹0</span>
+      </div>
+      <div class="flex-between" style="margin-bottom:10px;">
+        <span class="text-muted">Cancellation Fee (15% Express / 10% Metro)</span>
+        <span class="font-mono" style="color:var(--danger);" id="cdCancelFee">-₹0</span>
+      </div>
+      <div class="hairline-divider" style="margin-block:12px;"></div>
+      <div class="flex-between">
+        <span style="font-weight:600;">Instant Refund Credited</span>
+        <span class="kpi-number text-metro" style="font-size:1.85rem;" id="cdRefundTotal">₹0</span>
+      </div>
+    </div>
+
+    <div class="field-group" style="margin-bottom:22px;">
+      <label class="field-label" for="cdReason">Cancellation Reason</label>
+      <select class="field-select" id="cdReason">
+        <option>Schedule Change / Rescheduling</option>
+        <option>Switching to Earlier Metro Departure</option>
+        <option>Travel Companion Update</option>
+        <option>Personal Reason</option>
+      </select>
+    </div>
+
+    <div style="display:grid;gap:10px;">
+      <button type="button" class="btn btn-primary" id="confirmCancelBtn" style="background:var(--danger);">
+        Confirm Cancellation &amp; Refund
+      </button>
+      <button type="button" class="btn btn-outline" id="keepTicketBtn">Keep My Reservation</button>
+    </div>
+  </aside>
+
+  <div id="rc-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/split-type@0.3.4/umd/index.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const Data = window.RailConnectData;
+      const App = window.RailConnectApp;
+
+      let activeTab = 'Upcoming';
+      let activeCancelPnr = null;
+
+      const listEl = document.getElementById('reservationsWalletList');
+      const searchInput = document.getElementById('pnrSearchInput');
+      const drawer = document.getElementById('cancelDrawer');
+      const backdrop = document.getElementById('cancelBackdrop');
+
+      document.querySelectorAll('#resTabsBar .filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          document.querySelectorAll('#resTabsBar .filter-pill').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          renderWallet();
+        });
+      });
+
+      searchInput.addEventListener('input', renderWallet);
+
+      function openCancelDrawer(pnr) {
+        const db = Data.getDB();
+        const res = db.reservations.find((r) => r.pnr === pnr);
+        if (!res) return;
+        activeCancelPnr = pnr;
+
+        const rate = res.mode === 'metro' ? 0.9 : 0.85;
+        const refund = Math.round(res.totalFare * rate);
+        const fee = res.totalFare - refund;
+
+        document.getElementById('cdPnr').textContent = res.pnr;
+        document.getElementById('cdRoute').textContent = `${res.routeName} • ${res.from} → ${res.to} (${res.date})`;
+        document.getElementById('cdOriginalFare').textContent = Data.formatCurrency(res.totalFare);
+        document.getElementById('cdCancelFee').textContent = '-' + Data.formatCurrency(fee);
+        document.getElementById('cdRefundTotal').textContent = '₹0';
+
+        drawer.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+
+        setTimeout(() => {
+          App.animateValue(document.getElementById('cdRefundTotal'), refund, '₹');
+        }, 180);
+      }
+
+      function closeCancelDrawer() {
+        drawer.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+        activeCancelPnr = null;
+      }
+
+      document.getElementById('closeCancelDrawer').addEventListener('click', closeCancelDrawer);
+      document.getElementById('keepTicketBtn').addEventListener('click', closeCancelDrawer);
+      backdrop.addEventListener('click', closeCancelDrawer);
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+        if (!activeCancelPnr) return;
+        const updated = Data.cancelReservation(activeCancelPnr);
+        closeCancelDrawer();
+        App.updateNavReservationBadge();
+        renderWallet();
+        if (updated) {
+          App.showToast(`PNR ${updated.pnr} cancelled — ${Data.formatCurrency(updated.refundAmount)} refund initiated!`, '✓');
+        }
+      });
+
+      function renderWallet() {
+        const db = Data.getDB();
+        const all = db.reservations || [];
+
+        const upCnt = all.filter((r) => r.status === 'Upcoming').length;
+        document.getElementById('cntUpcoming').textContent = upCnt;
+        document.getElementById('cntCompleted').textContent = all.filter((r) => r.status === 'Completed').length;
+        document.getElementById('cntCancelled').textContent = all.filter((r) => r.status === 'Cancelled').length;
+        document.getElementById('walletStatUpcoming').textContent = upCnt;
+        document.getElementById('walletStatTotal').textContent = all.length;
+
+        const q = searchInput.value.trim().toLowerCase();
+        const filtered = all.filter((r) => {
+          if (activeTab !== 'ALL' && r.status !== activeTab) return false;
+          if (q) {
+            const hay = `${r.pnr} ${r.routeName} ${r.routeNumber} ${r.from} ${r.to} ${(r.passengers || []).map((p) => p.name).join(' ')}`.toLowerCase();
+            return hay.includes(q);
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="surface-card" style="padding:44px;text-align:center;">
+              <h3 class="display-sm">No ${activeTab === 'ALL' ? '' : activeTab} Passes Found</h3>
+              <p class="text-muted" style="margin:8px auto 18px;">Ready to plan your next corridor voyage?</p>
+              <a href="booking.html" class="btn btn-primary">Reserve New Journey</a>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map((res) => {
+            const isUpcoming = res.status === 'Upcoming';
+            const isCancelled = res.status === 'Cancelled';
+            return `
+              <div class="wallet-entry" style="display:grid;gap:12px;">
+                <div class="flex-between" style="max-width:820px;width:100%;margin-inline:auto;">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <span class="badge ${isUpcoming ? 'badge--success' : isCancelled ? 'badge--danger' : 'badge--neutral'}">${res.status}</span>
+                    <span class="font-mono text-muted" style="font-size:0.78rem;">Booked ${new Date(res.bookedAt).toLocaleDateString('en-IN')}</span>
+                    ${isCancelled && res.refundAmount ? `<span class="badge badge--metro">Refunded ${Data.formatCurrency(res.refundAmount)}</span>` : ''}
+                  </div>
+                  ${
+                    isUpcoming
+                      ? `<button type="button" class="btn btn-outline btn-sm js-open-cancel" data-pnr="${res.pnr}" style="border-color:var(--danger);color:var(--danger);">Cancel Ticket</button>`
+                      : ''
+                  }
+                </div>
+                ${App.createBoardingPassHTML(res, { interactive: !isCancelled })}
+              </div>
+            `;
+          })
+          .join('');
+
+        App.bindBoardingPassInteractions(listEl);
+
+        listEl.querySelectorAll('.js-open-cancel').forEach((btn) => {
+          btn.addEventListener('click', () => openCancelDrawer(btn.dataset.pnr));
+        });
+
+        if (window.gsap) {
+          gsap.from('.wallet-entry', {
+            y: 26,
+            opacity: 0,
+            duration: 0.55,
+            stagger: 0.08,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity'
+          });
+        }
+      }
+
+      renderWallet();
+
+      // New Section A & B: Pre-boarding Checklist + Patron Tier synced with localStorage
+      const CHECKLIST_KEY = 'rc_preboard_checklist_v1';
+      const defaultChecks = [
+        { id: 'id', title: 'Government Photo ID Linked to PNR', done: true },
+        { id: 'qr', title: 'Perforated Stub / QR Turnstile Ready', done: true },
+        { id: 'coffee', title: 'Pre-Order Filter Kaapi at Central Salon', done: false },
+        { id: 'valet', title: 'Request Skywalk Luggage Valet Transfer', done: false }
+      ];
+      let checks = defaultChecks;
+      try {
+        const saved = localStorage.getItem(CHECKLIST_KEY);
+        if (saved) checks = JSON.parse(saved);
+      } catch (e) {}
+
+      function renderChecklistAndStats() {
+        const db = Data.getDB();
+        const upcoming = db.reservations.filter((r) => r.status === 'Upcoming');
+        if (upcoming.length > 0) {
+          const next = upcoming[0];
+          document.getElementById('nextTripTitle').textContent = next.routeName;
+          document.getElementById('nextTripMeta').textContent = `${next.from} (${next.dep}) → ${next.to} • PNR ${next.pnr} • ${next.date}`;
+        }
+
+        const totalSpend = db.reservations.filter((r) => r.status !== 'Cancelled').reduce((s, r) => s + (r.totalFare || 0), 0);
+        const totalKm = db.reservations.filter((r) => r.status !== 'Cancelled').reduce((s, r) => {
+          const route = Data.getRoute(r.routeId);
+          return s + (route ? route.distanceKm : 180);
+        }, 0);
+        const carbonKg = Math.round(totalKm * 0.145);
+        const arcRatio = Math.min(1, totalKm / 2500);
+        document.getElementById('patronArcCircle').setAttribute('stroke-dashoffset', String(Math.round(301.6 * (1 - arcRatio))));
+        document.getElementById('patronArcText').textContent = totalKm.toLocaleString('en-IN');
+        document.getElementById('patronCarbonKg').textContent = carbonKg + ' kg';
+        document.getElementById('patronTotalSpend').textContent = Data.formatCurrency(totalSpend);
+
+        const doneCnt = checks.filter((c) => c.done).length;
+        document.getElementById('checklistPctBadge').textContent = `${Math.round((doneCnt / checks.length) * 100)}% READY`;
+
+        const list = document.getElementById('preBoardingChecklist');
+        list.innerHTML = checks
+          .map(
+            (c) => `
+            <button type="button" class="js-toggle-chk" data-id="${c.id}" style="padding:14px 16px;border-radius:12px;border:1px solid ${c.done ? 'var(--accent-secondary)' : 'var(--border-hairline)'};background:var(--bg-primary);display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px;">
+              <span style="font-weight:500;font-size:0.9rem;${c.done ? 'text-decoration:line-through;opacity:0.75;' : ''}">${c.title}</span>
+              <span class="badge ${c.done ? 'badge--success' : 'badge--neutral'}">${c.done ? '✓ DONE' : 'PENDING'}</span>
+            </button>
+          `
+          )
+          .join('');
+
+        list.querySelectorAll('.js-toggle-chk').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = checks.find((x) => x.id === btn.dataset.id);
+            if (target) target.done = !target.done;
+            try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checks)); } catch (e) {}
+            renderChecklistAndStats();
+          });
+        });
+      }
+      renderChecklistAndStats();
+    })();
+  </script>
+</body>
+</html>
+
