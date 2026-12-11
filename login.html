@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passenger Access - RailConnect</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('railconnect_theme') || 'light');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png" />
+</head>
+<body class="auth-page">
+  <main class="auth-main">
+    <section class="auth-shell" aria-labelledby="authTitle">
+      <aside class="auth-visual">
+        <img src="assets/images/hero-arch-express.jpg" alt="RailConnect Grand Express crossing a heritage stone viaduct" />
+        <a href="index.html" class="brand-mark">
+          <div class="brand-emblem">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19h16"/>
+              <path d="M6 15h12l-1-9a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2l-1 9Z"/>
+              <path d="M8 10h8"/>
+              <circle cx="9" cy="13" r="0.8" fill="currentColor"/>
+              <circle cx="15" cy="13" r="0.8" fill="currentColor"/>
+              <path d="m8 19-2 3M16 19l2 3"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">RailConnect</span>
+            <span class="brand-sub">Grand Express &amp; Metro</span>
+          </div>
+        </a>
+
+        <div class="auth-visual-body">
+          <span class="badge badge--gold">Priority Passenger Access</span>
+          <h2 class="display-md">Heritage rail, skywalk metro, one pass.</h2>
+          <p class="text-muted">Sign in to sync your reservations, unlock lounge access and glide through every corridor with a single QR pass.</p>
+          <ul class="auth-perks">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+              <span>Perforated boarding passes synced to your wallet</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+              <span>Priority Pullman lounge &amp; skywalk turnstile access</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+              <span>Concession-aware fares across express &amp; metro</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="auth-visual-foot">
+          <span class="live-pulse-dot"></span>
+          <span>Secure 256-bit passenger vault</span>
+        </div>
+      </aside>
+
+      <div class="auth-panel">
+        <div class="auth-panel-head">
+          <div class="eyebrow">Passenger Access</div>
+          <h1 class="display-md" id="authTitle">Welcome <span class="font-serif-italic" style="color:var(--accent-primary);">Aboard</span></h1>
+          <p class="text-muted" id="authSubtitle">Sign in to continue to your RailConnect home terminal.</p>
+        </div>
+
+        <div class="auth-signed-in" id="authSignedIn" hidden>
+          <div class="auth-signed-avatar" id="authSignedAvatar">R</div>
+          <div>
+            <div class="auth-signed-name" id="authSignedName">RailConnect Passenger</div>
+            <div class="auth-signed-meta" id="authSignedMeta">Signed in</div>
+          </div>
+          <div class="auth-signed-actions">
+            <a href="index.html" class="btn btn-primary btn-sm">Continue to Home</a>
+            <button type="button" class="auth-signout" id="authSignOut">Sign out</button>
+          </div>
+        </div>
+
+        <div class="auth-tabs" id="authTabs" data-mode="login" role="tablist" aria-label="Login or Sign Up">
+          <span class="auth-tab-indicator" aria-hidden="true"></span>
+          <button type="button" class="auth-tab is-active" role="tab" aria-selected="true" data-auth-mode="login">Login</button>
+          <button type="button" class="auth-tab" role="tab" aria-selected="false" data-auth-mode="signup">Sign Up</button>
+        </div>
+
+        <form class="auth-form" id="loginForm">
+          <div class="field-group">
+            <label class="field-label" for="loginEmail">Email Address</label>
+            <input type="email" class="field-input" id="loginEmail" name="email" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="loginPassword">Password</label>
+            <div class="auth-password">
+              <input type="password" class="field-input" id="loginPassword" name="password" placeholder="Enter your password" autocomplete="current-password" required />
+              <button type="button" class="auth-eye js-password-toggle" data-target="loginPassword" aria-label="Show password" aria-pressed="false">
+                <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6.5 0 10 6 10 6a17.6 17.6 0 0 1-3.2 3.8"/><path d="M6.2 6.2C3.4 8.1 2 12 2 12s3.5 6 10 6a9.8 9.8 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="auth-row">
+            <label class="auth-check"><input type="checkbox" id="loginRemember" /> Remember me</label>
+            <a href="contact.html" class="auth-link">Forgot password?</a>
+          </div>
+          <button type="submit" class="btn btn-primary auth-submit">Sign In &amp; Continue</button>
+        </form>
+
+        <form class="auth-form" id="signupForm" hidden>
+          <div class="field-group">
+            <label class="field-label" for="signupName">Full Name</label>
+            <input type="text" class="field-input" id="signupName" name="name" placeholder="Aarav Sharma" autocomplete="name" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="signupEmail">Email Address</label>
+            <input type="email" class="field-input" id="signupEmail" name="email" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="signupPassword">Create Password</label>
+            <div class="auth-password">
+              <input type="password" class="field-input" id="signupPassword" name="password" placeholder="At least 6 characters" autocomplete="new-password" minlength="6" required />
+              <button type="button" class="auth-eye js-password-toggle" data-target="signupPassword" aria-label="Show password" aria-pressed="false">
+                <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6.5 0 10 6 10 6a17.6 17.6 0 0 1-3.2 3.8"/><path d="M6.2 6.2C3.4 8.1 2 12 2 12s3.5 6 10 6a9.8 9.8 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+              </button>
+            </div>
+          </div>
+          <label class="auth-check"><input type="checkbox" id="signupTerms" required /> I agree to the RailConnect passenger terms &amp; privacy policy.</label>
+          <button type="submit" class="btn btn-primary auth-submit">Create Account &amp; Continue</button>
+        </form>
+
+        <div class="auth-divider"><span>or continue with</span></div>
+
+        <div class="auth-social">
+          <button type="button" class="auth-social-btn" data-provider="Google">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+              <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
+              <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
+              <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
+            </svg>
+            <span>Google</span>
+          </button>
+          <button type="button" class="auth-social-btn" data-provider="Apple">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.36 12.7c.02 2.68 2.35 3.57 2.38 3.58-.02.06-.37 1.27-1.23 2.52-.74 1.08-1.5 2.15-2.71 2.17-1.18.02-1.56-.7-2.91-.7-1.35 0-1.77.68-2.88.72-1.16.04-2.04-1.16-2.79-2.24-1.53-2.2-2.7-6.23-1.13-8.95.78-1.35 2.17-2.2 3.68-2.23 1.14-.02 2.22.77 2.91.77.69 0 2-.95 3.37-.81.57.02 2.18.23 3.21 1.73-.08.05-1.92 1.12-1.9 3.44zM14.3 4.6c.61-.74 1.03-1.77.92-2.8-.89.04-1.96.59-2.6 1.33-.57.65-1.07 1.7-.94 2.7.99.08 2-.51 2.62-1.23z"/></svg>
+            <span>Apple</span>
+          </button>
+          <button type="button" class="auth-social-btn" data-provider="Facebook">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="#1877F2" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg>
+            <span>Facebook</span>
+          </button>
+        </div>
+
+        <p class="auth-legal">By continuing you agree to the RailConnect passenger terms and privacy policy. Your session is stored securely on this device.</p>
+        <a href="index.html" class="auth-guest">Continue as guest
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <div class="auth-status" id="authStatus" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const AUTH_KEY = 'railconnect_user';
+      const HOME_PAGE = 'index.html';
+      const tabsWrap = document.getElementById('authTabs');
+      const tabs = Array.from(document.querySelectorAll('.auth-tab'));
+      const loginForm = document.getElementById('loginForm');
+      const signupForm = document.getElementById('signupForm');
+      const titleEl = document.getElementById('authTitle');
+      const subtitleEl = document.getElementById('authSubtitle');
+      const statusEl = document.getElementById('authStatus');
+      const signedInEl = document.getElementById('authSignedIn');
+      let statusTimer = null;
+
+      function readUser() {
+        try {
+          return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveUser(user) {
+        try {
+          localStorage.setItem(AUTH_KEY, JSON.stringify(user));
+        } catch (e) {}
+      }
+
+      function titleCase(value) {
+        return String(value || '')
+          .replace(/[._-]+/g, ' ')
+          .replace(/\b\w/g, function (c) { return c.toUpperCase(); })
+          .trim();
+      }
+
+      function getInitials(name) {
+        return String(name || 'P')
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map(function (part) { return part.charAt(0); })
+          .join('')
+          .toUpperCase() || 'P';
+      }
+
+      function showStatus(message) {
+        statusEl.textContent = '✓ ' + message;
+        statusEl.classList.add('is-visible');
+        clearTimeout(statusTimer);
+        statusTimer = setTimeout(function () {
+          statusEl.classList.remove('is-visible');
+        }, 2400);
+      }
+
+      function setMode(mode) {
+        tabsWrap.dataset.mode = mode;
+        tabs.forEach(function (tab) {
+          const active = tab.dataset.authMode === mode;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        loginForm.hidden = mode !== 'login';
+        signupForm.hidden = mode !== 'signup';
+        titleEl.innerHTML = mode === 'login'
+          ? 'Welcome <span class="font-serif-italic" style="color:var(--accent-primary);">Aboard</span>'
+          : 'Join the <span class="font-serif-italic" style="color:var(--accent-primary);">Journey</span>';
+        subtitleEl.textContent = mode === 'login'
+          ? 'Sign in to continue to your RailConnect home terminal.'
+          : 'Create your passenger account and step aboard in seconds.';
+      }
+
+      function completeAuth(user, message, button) {
+        saveUser(user);
+        showStatus(message);
+        if (button) {
+          button.disabled = true;
+          button.dataset.originalLabel = button.dataset.originalLabel || button.innerHTML;
+          button.innerHTML = 'Redirecting to Home…';
+        }
+        try {
+          sessionStorage.setItem('rc_shutter_entering', '1');
+        } catch (e) {}
+        setTimeout(function () {
+          window.location.href = HOME_PAGE;
+        }, 700);
+      }
+
+      function refreshSignedInBanner() {
+        const user = readUser();
+        if (!user) {
+          signedInEl.hidden = true;
+          return;
+        }
+        signedInEl.hidden = false;
+        document.getElementById('authSignedAvatar').textContent = getInitials(user.name);
+        document.getElementById('authSignedName').textContent = user.name || 'RailConnect Passenger';
+        const meta = [];
+        if (user.provider) meta.push('Signed in via ' + user.provider);
+        if (user.email) meta.push(user.email);
+        document.getElementById('authSignedMeta').textContent = meta.join(' • ') || 'Signed in';
+        if (user.email) {
+          document.getElementById('loginEmail').value = user.email;
+          document.getElementById('signupEmail').value = user.email;
+        }
+        if (user.name) document.getElementById('signupName').value = user.name;
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          setMode(tab.dataset.authMode);
+        });
+      });
+
+      document.querySelectorAll('.js-password-toggle').forEach(function (toggle) {
+        toggle.addEventListener('click', function () {
+          const input = document.getElementById(toggle.dataset.target);
+          if (!input) return;
+          const visible = input.type === 'password';
+          input.type = visible ? 'text' : 'password';
+          toggle.setAttribute('aria-pressed', visible ? 'true' : 'false');
+          toggle.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+          input.focus({ preventScroll: true });
+        });
+      });
+
+      loginForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!loginForm.reportValidity()) return;
+        const email = document.getElementById('loginEmail').value.trim();
+        const existing = readUser();
+        const name = (existing && existing.email === email && existing.name)
+          ? existing.name
+          : (titleCase(email.split('@')[0]) || 'RailConnect Passenger');
+        completeAuth({
+          name: name,
+          email: email,
+          provider: 'Email',
+          signedInAt: new Date().toISOString()
+        }, 'Welcome back — reopening your journey.', e.submitter);
+      });
+
+      signupForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!signupForm.reportValidity()) return;
+        const name = document.getElementById('signupName').value.trim();
+        const email = document.getElementById('signupEmail').value.trim();
+        completeAuth({
+          name: name,
+          email: email,
+          provider: 'Email',
+          signedInAt: new Date().toISOString()
+        }, 'Account created — welcome aboard!', e.submitter);
+      });
+
+      document.querySelectorAll('.auth-social-btn').forEach(function (button) {
+        button.addEventListener('click', function () {
+          const provider = button.dataset.provider;
+          const existing = readUser();
+          completeAuth({
+            name: (existing && existing.name) || provider + ' Traveller',
+            email: (existing && existing.email) || '',
+            provider: provider,
+            signedInAt: new Date().toISOString()
+          }, 'Connected via ' + provider + ' — welcome aboard!', button);
+        });
+      });
+
+      document.getElementById('authSignOut').addEventListener('click', function () {
+        try {
+          localStorage.removeItem(AUTH_KEY);
+        } catch (e) {}
+        signedInEl.hidden = true;
+        showStatus('Signed out of RailConnect.');
+      });
+
+      refreshSignedInBanner();
+      setMode('login');
+    })();
+  </script>
+</body>
+</html>

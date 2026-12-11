@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passenger Dashboard - RailConnect</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('railconnect_theme') || 'light');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png" />
+</head>
+<body>
+  <main>
+    <section class="page-hero page-hero--editorial" style="padding-top:clamp(40px, 6vw, 72px);">
+      <div class="page-hero-backdrop">
+        <img src="assets/images/hero-reservations-vault.jpg" data-parallax="12" alt="RailConnect passenger reservation vault concourse" />
+        <div class="page-hero-scrim"></div>
+      </div>
+
+      <div class="container">
+        <a href="index.html" class="hud-corner-coords" style="display:inline-flex;margin-bottom:20px;text-decoration:none;color:var(--accent-gold);">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          RailConnect Home
+        </a>
+        <div class="page-hero-grid">
+          <div>
+            <div class="eyebrow eyebrow--gold">Passenger Command Deck</div>
+            <h1 class="display-xl" data-split="hero" style="margin-top:8px;">
+              Welcome, <span class="font-serif-italic" style="color:var(--accent-gold);" id="dashUserName">Passenger</span>
+            </h1>
+            <p class="lead-copy" style="margin-top:14px;max-width:54ch;">
+              Your corridors, boarding passes, loyalty ledger and skywalk readiness — curated in one live dashboard.
+            </p>
+          </div>
+          <div class="page-hero-meta" style="align-items:flex-end;">
+            <span class="hud-corner-coords" id="dashUserMeta">LOCAL VAULT // LIVE SYNC</span>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+              <a href="booking.html" class="btn btn-primary" data-magnetic>+ Reserve Journey</a>
+              <a href="reservations.html" class="btn btn-outline">Open Wallet</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-top:28px;gap:14px;">
+          <div style="padding:16px 20px;border-radius:16px;background:rgba(24,22,19,0.78);border:1px solid rgba(229,185,118,0.25);">
+            <div class="field-label">Upcoming Journeys</div>
+            <div class="kpi-number" id="dashStatUpcoming" style="font-size:1.9rem;color:var(--accent-gold);margin-top:6px;">0</div>
+          </div>
+          <div style="padding:16px 20px;border-radius:16px;background:rgba(24,22,19,0.78);border:1px solid rgba(229,185,118,0.25);">
+            <div class="field-label">Completed Corridors</div>
+            <div class="kpi-number" id="dashStatCompleted" style="font-size:1.9rem;color:#F5F1EB;margin-top:6px;">0</div>
+          </div>
+          <div style="padding:16px 20px;border-radius:16px;background:rgba(24,22,19,0.78);border:1px solid rgba(229,185,118,0.25);">
+            <div class="field-label">Curated Kilometres</div>
+            <div class="kpi-number" id="dashStatKm" style="font-size:1.9rem;color:#34D399;margin-top:6px;">0</div>
+          </div>
+          <div style="padding:16px 20px;border-radius:16px;background:rgba(24,22,19,0.78);border:1px solid rgba(229,185,118,0.25);">
+            <div class="field-label">Lifetime Wallet Spend</div>
+            <div class="kpi-number" id="dashStatSpend" style="font-size:1.9rem;color:#F5F1EB;margin-top:6px;">₹0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div data-marquee-mount></div>
+
+    <section class="section-pad-sm">
+      <div class="container">
+        <div class="flex-between" style="margin-bottom:22px;">
+          <div>
+            <div class="eyebrow">Priority Departure</div>
+            <h2 class="display-lg" data-split="scroll" style="margin-top:8px;">Your Next <span class="font-serif-italic" style="color:var(--accent-primary);">Journey</span></h2>
+          </div>
+          <a href="reservations.html" class="btn btn-outline btn-sm">Manage All Passes →</a>
+        </div>
+        <div id="dashNextPassMount"></div>
+      </div>
+    </section>
+
+    <section class="section-pad-sm" style="border-top:1px solid var(--border-hairline);">
+      <div class="container">
+        <div class="bento-mosaic" style="align-items:start;">
+          <div class="bento-span-8">
+            <div class="flex-between" style="margin-bottom:18px;">
+              <div>
+                <div class="eyebrow eyebrow--gold">Upcoming Corridors</div>
+                <h2 class="display-md" style="margin-top:8px;">Boarding Queue</h2>
+              </div>
+              <span class="badge badge--success" id="dashQueueBadge">0 ACTIVE</span>
+            </div>
+            <div id="dashUpcomingList" style="display:grid;gap:18px;"></div>
+          </div>
+
+          <div class="bento-span-4" style="display:grid;gap:20px;">
+            <div class="surface-card" style="padding:26px;">
+              <div style="display:flex;align-items:center;gap:14px;">
+                <div class="auth-signed-avatar" id="dashAvatar" style="width:48px;height:48px;font-size:0.92rem;">R</div>
+                <div style="min-width:0;">
+                  <h2 class="display-sm" id="dashProfileName" style="font-size:1.4rem;">RailConnect Passenger</h2>
+                  <div class="text-muted" id="dashProfileMeta" style="font-size:0.82rem;overflow-wrap:anywhere;">Guest session on this device</div>
+                </div>
+              </div>
+
+              <div class="hairline-divider" style="margin-block:18px;"></div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <div>
+                  <div class="field-label">Loyalty Tier</div>
+                  <div class="font-mono" id="dashTierName" style="font-size:0.86rem;font-weight:700;color:var(--accent-gold);margin-top:4px;">Brass Explorer</div>
+                </div>
+                <div>
+                  <div class="field-label">Member Since</div>
+                  <div class="font-mono" id="dashMemberSince" style="font-size:0.86rem;font-weight:700;margin-top:4px;">2026</div>
+                </div>
+              </div>
+
+              <div style="margin-top:16px;">
+                <div class="flex-between" style="font-size:0.72rem;color:var(--ink-muted);">
+                  <span id="dashTierHint">0 / 500 km to next tier</span>
+                  <span class="font-mono" id="dashTierPct">0%</span>
+                </div>
+                <div style="height:7px;border-radius:999px;background:var(--bg-subtle);overflow:hidden;margin-top:7px;">
+                  <div id="dashTierBar" style="height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--accent-gold),var(--accent-primary));transition:width 0.7s var(--ease-editorial);"></div>
+                </div>
+              </div>
+
+              <div class="hairline-divider" style="margin-block:18px;"></div>
+
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="login.html" class="btn btn-outline btn-sm" id="dashAccountBtn">Sign In / Register</a>
+                <button type="button" class="btn btn-ghost btn-sm" id="dashSignOut" hidden>Sign Out</button>
+              </div>
+            </div>
+
+            <div class="surface-card" style="padding:26px;">
+              <div class="eyebrow">Quick Rails</div>
+              <h3 class="display-sm" style="margin-top:6px;margin-bottom:14px;">One-Tap Actions</h3>
+              <div style="display:grid;gap:9px;">
+                <a href="search.html" class="account-menu-item" style="border:1px solid var(--border-hairline);">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <span>Search Corridors</span>
+                  <svg class="account-menu-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </a>
+                <a href="schedule.html" class="account-menu-item" style="border:1px solid var(--border-hairline);">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <span>Live Departure Board</span>
+                  <svg class="account-menu-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </a>
+                <a href="fares.html" class="account-menu-item" style="border:1px solid var(--border-hairline);">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+                  <span>Fare Matrix</span>
+                  <svg class="account-menu-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </a>
+                <a href="stations.html" class="account-menu-item" style="border:1px solid var(--border-hairline);">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M6 15h12l-1-9a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2l-1 9Z"/><path d="M8 10h8"/></svg>
+                  <span>Stations &amp; Lounges</span>
+                  <svg class="account-menu-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-pad-sm obsidian-band">
+      <div class="obsidian-glow-mesh"></div>
+      <div class="container" style="position:relative;z-index:2;">
+        <div class="bento-mosaic" style="align-items:start;">
+          <div class="bento-span-7">
+            <div class="eyebrow eyebrow--gold">Journey Ledger</div>
+            <h2 class="display-md" style="margin-top:8px;">Recent Activity</h2>
+            <p class="text-muted" style="font-size:0.9rem;margin-top:8px;">Completed and cancelled corridors synced from your local pass vault.</p>
+            <div id="dashRecentList" style="display:grid;gap:12px;margin-top:20px;"></div>
+          </div>
+
+          <div class="bento-span-5" style="display:grid;gap:18px;">
+            <div class="surface-card" style="padding:26px;" data-tilt-card>
+              <div class="field-label">Carbon Offset Ledger</div>
+              <div class="kpi-number" style="color:#34D399;margin-top:8px;" id="dashCarbon">0 kg</div>
+              <div class="text-muted" style="font-size:0.84rem;margin-top:4px;">CO₂ avoided versus equivalent short-haul flights.</div>
+            </div>
+            <div class="surface-card" style="padding:26px;" data-tilt-card>
+              <div class="field-label">Skywalk Readiness</div>
+              <div class="kpi-number" style="color:var(--accent-gold);margin-top:8px;" id="dashReadiness">OFFLINE</div>
+              <div class="text-muted" style="font-size:0.84rem;margin-top:4px;" id="dashReadinessDesc">Sign in to sync your priority boarding state.</div>
+            </div>
+            <div class="surface-card" style="padding:26px;display:flex;flex-direction:column;gap:12px;">
+              <div class="eyebrow eyebrow--gold">Need Assistance?</div>
+              <p class="text-muted" style="font-size:0.86rem;margin:0;">Our 24/7 concierge can rebook, upgrade or arrange lounge access on the move.</p>
+              <a href="contact.html" class="btn btn-primary btn-sm" style="align-self:flex-start;">Contact Concierge →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/split-type@0.3.4/umd/index.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const Data = window.RailConnectData;
+      const App = window.RailConnectApp;
+      const AUTH_KEY = 'railconnect_user';
+
+      function readUser() {
+        try {
+          return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function escapeHTML(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+      }
+
+      function initials(name) {
+        return String(name || 'P')
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map(function (part) { return part.charAt(0); })
+          .join('')
+          .toUpperCase() || 'P';
+      }
+
+      function getTier(km) {
+        const tiers = [
+          { name: 'Brass Explorer', min: 0, next: 500 },
+          { name: 'Copper Voyager', min: 500, next: 1500 },
+          { name: 'Burnished Copper', min: 1500, next: 3000 },
+          { name: 'Obsidian Sovereign', min: 3000, next: null }
+        ];
+        let tier = tiers[0];
+        tiers.forEach(function (candidate) {
+          if (km >= candidate.min) tier = candidate;
+        });
+        const range = tier.next ? tier.next - tier.min : 1;
+        const progress = tier.next ? Math.min(1, Math.max(0, (km - tier.min) / range)) : 1;
+        return { tier: tier, progress: progress };
+      }
+
+      function renderProfile(user) {
+        const avatar = document.getElementById('dashAvatar');
+        const nameEl = document.getElementById('dashProfileName');
+        const metaEl = document.getElementById('dashProfileMeta');
+        const accountBtn = document.getElementById('dashAccountBtn');
+        const signOutBtn = document.getElementById('dashSignOut');
+
+        if (user) {
+          const name = user.name || 'RailConnect Passenger';
+          avatar.textContent = initials(name);
+          nameEl.textContent = name;
+          metaEl.textContent = [user.email, user.provider ? 'via ' + user.provider : ''].filter(Boolean).join(' • ') || 'Signed in on this device';
+          document.getElementById('dashUserName').textContent = (name.split(/\s+/)[0] || 'Passenger');
+          document.getElementById('dashUserMeta').textContent = 'SIGNED IN • ' + String(user.email || user.provider || 'LOCAL VAULT').toUpperCase();
+          accountBtn.textContent = 'Account & Access';
+          signOutBtn.hidden = false;
+          document.getElementById('dashMemberSince').textContent = user.signedInAt ? new Date(user.signedInAt).getFullYear() : new Date().getFullYear();
+        } else {
+          avatar.textContent = 'G';
+          nameEl.textContent = 'Guest Passenger';
+          metaEl.textContent = 'Sign in to sync your passes across devices.';
+          document.getElementById('dashUserName').textContent = 'Guest';
+          document.getElementById('dashUserMeta').textContent = 'GUEST SESSION • LOCAL VAULT';
+          accountBtn.textContent = 'Sign In / Register';
+          signOutBtn.hidden = true;
+        }
+      }
+
+      function renderStats(db) {
+        const upcoming = db.reservations.filter(function (r) { return r.status === 'Upcoming'; });
+        const completed = db.reservations.filter(function (r) { return r.status === 'Completed'; });
+        const active = db.reservations.filter(function (r) { return r.status !== 'Cancelled'; });
+        const totalKm = active.reduce(function (sum, r) {
+          const route = db.routes.find(function (rt) { return rt.id === r.routeId; });
+          return sum + (route ? route.distanceKm : 0);
+        }, 0);
+        const totalSpend = active.reduce(function (sum, r) { return sum + (r.totalFare || 0); }, 0);
+        const carbon = Math.round(totalKm * 0.145);
+
+        App.animateValue(document.getElementById('dashStatUpcoming'), upcoming.length);
+        App.animateValue(document.getElementById('dashStatCompleted'), completed.length);
+        App.animateValue(document.getElementById('dashStatKm'), totalKm);
+        App.animateValue(document.getElementById('dashStatSpend'), totalSpend, '₹');
+        document.getElementById('dashQueueBadge').textContent = upcoming.length + ' ACTIVE';
+        document.getElementById('dashCarbon').textContent = carbon + ' kg';
+
+        const tierInfo = getTier(totalKm);
+        document.getElementById('dashTierName').textContent = tierInfo.tier.name;
+        document.getElementById('dashTierBar').style.width = Math.round(tierInfo.progress * 100) + '%';
+        document.getElementById('dashTierPct').textContent = Math.round(tierInfo.progress * 100) + '%';
+        document.getElementById('dashTierHint').textContent = tierInfo.tier.next
+          ? totalKm + ' / ' + tierInfo.tier.next + ' km to next tier'
+          : 'Highest tier unlocked';
+      }
+
+      function renderNextJourney(db) {
+        const mount = document.getElementById('dashNextPassMount');
+        const next = db.reservations
+          .filter(function (r) { return r.status === 'Upcoming'; })
+          .sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); })[0];
+
+        if (!next) {
+          mount.innerHTML = `
+            <div class="surface-card" style="padding:44px;text-align:center;">
+              <span class="badge badge--neutral">No Upcoming Corridors</span>
+              <h3 class="display-md" style="margin-top:14px;">The rails are ready when you are.</h3>
+              <p class="text-muted" style="margin:10px auto 20px;max-width:48ch;">Reserve your next Grand Express or Rapid Metro journey and your perforated pass will appear here.</p>
+              <a href="booking.html" class="btn btn-primary">Reserve New Journey</a>
+            </div>
+          `;
+          const standbyEl = document.getElementById('dashReadiness');
+          standbyEl.textContent = 'STANDBY';
+          standbyEl.style.color = 'var(--accent-gold)';
+          document.getElementById('dashReadinessDesc').textContent = 'Reserve an upcoming journey to activate priority boarding.';
+          return;
+        }
+
+        mount.innerHTML = App.createBoardingPassHTML(next, { interactive: true });
+        App.bindBoardingPassInteractions(mount);
+
+        const readinessEl = document.getElementById('dashReadiness');
+        const readinessDesc = document.getElementById('dashReadinessDesc');
+        if (next.checkedIn) {
+          readinessEl.textContent = 'CHECKED IN';
+          readinessEl.style.color = '#34D399';
+          readinessDesc.textContent = 'Your stub is detached. Priority boarding is active for ' + next.routeNumber + '.';
+        } else {
+          readinessEl.textContent = 'PENDING';
+          readinessEl.style.color = 'var(--accent-gold)';
+          readinessDesc.textContent = 'Slide the brass tear rail on your pass to pre-check in for ' + next.routeNumber + '.';
+        }
+      }
+
+      function renderUpcoming(db) {
+        const list = document.getElementById('dashUpcomingList');
+        const upcoming = db.reservations
+          .filter(function (r) { return r.status === 'Upcoming'; })
+          .sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+
+        if (!upcoming.length) {
+          list.innerHTML = `
+            <div class="surface-card" style="padding:28px;text-align:center;">
+              <p class="text-muted" style="margin:0 0 14px;">No active boarding queue. Start planning a new corridor.</p>
+              <a href="search.html" class="btn btn-outline btn-sm">Search Corridors →</a>
+            </div>
+          `;
+          return;
+        }
+
+        list.innerHTML = upcoming.map(function (res) {
+          const isMetro = res.mode === 'metro';
+          return `
+            <article class="surface-card reveal-up" style="padding:22px;" data-tilt-card>
+              <div class="flex-between">
+                <span class="badge ${isMetro ? 'badge--metro' : 'badge--railway'}">${isMetro ? 'Rapid Metro' : 'Grand Express'}</span>
+                <span class="font-mono text-muted" style="font-size:0.76rem;">PNR ${escapeHTML(res.pnr)}</span>
+              </div>
+              <h3 class="display-sm" style="margin-top:10px;">${escapeHTML(res.routeName)}</h3>
+              <div class="font-mono" style="font-size:0.86rem;margin-top:4px;">
+                ${escapeHTML(res.from)} (${escapeHTML(res.dep)}) <span style="color:var(--accent-primary);">→</span> ${escapeHTML(res.to)} (${escapeHTML(res.arr)})
+              </div>
+              <div class="text-muted" style="font-size:0.84rem;margin-top:6px;">
+                ${escapeHTML(res.date)} • ${escapeHTML(res.classCode)} • Seats ${(res.seats || []).join(', ')}
+                ${res.checkedIn ? ' • <span style="color:var(--success);font-weight:600;">Checked in ✓</span>' : ''}
+              </div>
+              <div class="flex-between" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-hairline);">
+                <div>
+                  <div class="field-label">Fare Paid</div>
+                  <div class="font-mono" style="font-size:1.1rem;font-weight:700;">${Data.formatCurrency(res.totalFare)}</div>
+                </div>
+                <a href="reservations.html" class="btn btn-primary btn-sm">Open Pass →</a>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        App.initTiltCards(list);
+      }
+
+      function renderRecent(db) {
+        const list = document.getElementById('dashRecentList');
+        const recent = db.reservations
+          .filter(function (r) { return r.status === 'Completed' || r.status === 'Cancelled'; })
+          .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); })
+          .slice(0, 4);
+
+        if (!recent.length) {
+          list.innerHTML = '<p class="text-muted" style="font-size:0.88rem;">No completed or cancelled journeys yet.</p>';
+          return;
+        }
+
+        list.innerHTML = recent.map(function (res) {
+          const isCancelled = res.status === 'Cancelled';
+          return `
+            <div class="surface-card" style="padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+              <div style="min-width:0;">
+                <div class="flex-between" style="gap:10px;justify-content:flex-start;">
+                  <span class="badge ${isCancelled ? 'badge--danger' : 'badge--success'}">${escapeHTML(res.status)}</span>
+                  <span class="font-mono text-muted" style="font-size:0.72rem;">${escapeHTML(res.date)}</span>
+                </div>
+                <div style="font-weight:600;font-size:0.92rem;margin-top:7px;">${escapeHTML(res.routeName)}</div>
+                <div class="text-muted" style="font-size:0.78rem;">${escapeHTML(res.from)} → ${escapeHTML(res.to)} • PNR ${escapeHTML(res.pnr)}</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="font-mono" style="font-size:0.9rem;font-weight:700;">${Data.formatCurrency(isCancelled ? (res.refundAmount || res.totalFare) : res.totalFare)}</div>
+                <div class="field-label" style="margin-top:2px;">${isCancelled ? 'Refunded' : 'Paid'}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const user = readUser();
+      const db = Data.getDB();
+      renderProfile(user);
+      renderStats(db);
+      renderNextJourney(db);
+      renderUpcoming(db);
+      renderRecent(db);
+
+      document.getElementById('dashSignOut').addEventListener('click', function () {
+        try {
+          localStorage.removeItem(AUTH_KEY);
+        } catch (e) {}
+        App.showToast('Signed out of RailConnect.', '↺');
+        App.navigateWithShutter('login.html');
+      });
+    })();
+  </script>
+</body>
+</html>

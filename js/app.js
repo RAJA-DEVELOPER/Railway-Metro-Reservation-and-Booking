@@ -19,6 +19,34 @@
     return db.reservations.filter((r) => r.status === 'Upcoming').length;
   }
 
+  function getAuthUser() {
+    try {
+      return JSON.parse(localStorage.getItem('railconnect_user') || 'null');
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function escapeHTML(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[ch]));
+  }
+
+  function getAccountInitials(user) {
+    return String((user && user.name) || 'P')
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0))
+      .join('')
+      .toUpperCase() || 'P';
+  }
+
   function showToast(message, icon = '✦') {
     let toast = document.getElementById('rc-toast');
     if (!toast) {
@@ -46,6 +74,7 @@
     const page = getCurrentPageName();
     const upcomingCount = getActiveBookingBadge();
     const currentTheme = Data ? Data.getTheme() : 'light';
+    const authUser = getAuthUser();
     Data && Data.setTheme(currentTheme);
 
     // 0. Ambient Luxury Aurora Layer
@@ -113,11 +142,12 @@
       { href: 'booking.html', label: 'Booking', footerLabel: 'Book & Select Seat', group: 'Travel & Passes' },
       { href: 'reservations.html', label: 'Reservations', footerLabel: 'My Reservations Wallet', group: 'Travel & Passes', count: upcomingCount },
       { href: 'stations.html', label: 'Stations', footerLabel: 'Interchanges & Lounges', group: 'Travel & Passes' },
-      { href: 'contact.html', label: 'Contact', footerLabel: '24/7 Concierge & FAQ', group: 'Editorial & Care' },
-      { href: 'admin.html', label: 'Admin', footerLabel: 'Admin Command Center', group: 'Operations' }
+      { href: 'contact.html', label: 'Contact', footerLabel: '24/7 Concierge & FAQ', group: 'Editorial & Care' }
     ];
 
     const footerExtraLinks = [
+      { href: 'login.html', label: 'Sign In / Create Account', group: 'Passenger Account' },
+      { href: 'dashboard.html', label: 'User Dashboard', group: 'Passenger Account' },
       { href: 'maintenance.html', label: 'Signal Upgrade Status', group: 'Operations' },
       { href: '404.html', label: 'Track Switch 404 Lab', group: 'Operations' }
     ];
@@ -159,6 +189,40 @@
             </nav>
 
             <div class="nav-actions">
+              <div class="nav-account-wrap">
+                <button type="button" class="nav-account-btn" id="navAccountBtn" aria-haspopup="true" aria-expanded="false" aria-controls="accountDropdown" aria-label="Open passenger account menu" title="Passenger Account">
+                  ${authUser
+                    ? `<span>${escapeHTML(getAccountInitials(authUser))}</span>`
+                    : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>`}
+                </button>
+                <div class="account-dropdown" id="accountDropdown" role="menu" aria-labelledby="navAccountBtn">
+                  ${authUser
+                    ? `<div class="account-dropdown-user">
+                        <span class="account-dropdown-avatar">${escapeHTML(getAccountInitials(authUser))}</span>
+                        <div style="min-width:0;">
+                          <div class="account-dropdown-name">${escapeHTML(authUser.name || 'RailConnect Passenger')}</div>
+                          <div class="account-dropdown-meta">${escapeHTML(authUser.email || ('Signed in via ' + (authUser.provider || 'RailConnect')))}</div>
+                        </div>
+                      </div>
+                      <div class="account-dropdown-divider"></div>`
+                    : ''}
+                  <a href="login.html" class="account-menu-item" role="menuitem">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h5v18h-5"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>
+                    <span>Login</span>
+                    <svg class="account-menu-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                  </a>
+                  <a href="dashboard.html" class="account-menu-item" role="menuitem">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                    <span>User Dashboard</span>
+                    <svg class="account-menu-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                  </a>
+                  <a href="admin.html" class="account-menu-item" role="menuitem">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                    <span>Admin Dashboard</span>
+                    <svg class="account-menu-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                  </a>
+                </div>
+              </div>
               <button type="button" class="theme-toggle" id="themeToggleBtn" aria-label="Toggle Dark or Light Theme">
                 ${getThemeIconSVG(currentTheme)}
               </button>
@@ -197,6 +261,7 @@
           </div>
           <div style="display:flex;gap:12px;flex-wrap:wrap;padding-top:24px;">
             <a href="booking.html" class="btn btn-primary" style="flex:1">Reserve Seat</a>
+            <a href="${authUser ? 'dashboard.html' : 'login.html'}" class="btn btn-ghost" style="flex:1">${authUser ? 'My Dashboard' : 'Sign In'}</a>
           </div>
         </div>
       `;
@@ -346,6 +411,33 @@ ${footerColumnsHTML}
     if (themeBtn) {
       themeBtn.addEventListener('click', (e) => toggleThemeWithWipe(e, themeBtn));
     }
+
+    const accountBtn = document.getElementById('navAccountBtn');
+    const accountDropdown = document.getElementById('accountDropdown');
+    if (accountBtn && accountDropdown) {
+      const setAccountOpen = (open) => {
+        accountDropdown.classList.toggle('is-open', open);
+        accountBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      accountBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setAccountOpen(!accountDropdown.classList.contains('is-open'));
+      });
+      accountDropdown.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setAccountOpen(false));
+      });
+      document.addEventListener('click', (e) => {
+        if (!accountDropdown.contains(e.target) && !accountBtn.contains(e.target)) {
+          setAccountOpen(false);
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && accountDropdown.classList.contains('is-open')) {
+          setAccountOpen(false);
+          accountBtn.focus();
+        }
+      });
+    }
   }
 
   // Circular Clip-Path Theme Toggle Transition
@@ -430,6 +522,32 @@ ${footerColumnsHTML}
           ease: 'power4.inOut'
         }, '-=0.08');
     }
+
+    const resetShutterOverlay = () => {
+      overlay.classList.remove('is-active');
+      if (global.gsap) {
+        gsap.killTweensOf([topC, botC, hud, fill, loco]);
+        gsap.set([topC, botC], { scaleY: 0 });
+        gsap.set(hud, { opacity: 0 });
+        gsap.set(fill, { width: '0%' });
+        gsap.set(loco, { left: '0%' });
+      } else {
+        [topC, botC].forEach((layer) => {
+          if (layer) layer.style.transform = 'scaleY(0)';
+        });
+        if (hud) hud.style.opacity = '0';
+        if (fill) fill.style.width = '0%';
+        if (loco) loco.style.left = '0%';
+      }
+      try {
+        sessionStorage.removeItem('rc_shutter_entering');
+      } catch (e) {}
+    };
+
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) resetShutterOverlay();
+    });
+    window.addEventListener('popstate', resetShutterOverlay);
 
     document.addEventListener('click', (e) => {
       const link = e.target.closest('a[href]');
